@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+.nocturne/
+.env
+.env.local
+*.log
+!runs/night-shift.log
