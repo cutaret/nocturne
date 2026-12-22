@@ -7,8 +7,8 @@ export class CheckpointStore {
   private logPath: string;
 
   constructor(checkpointPath = ".nocturne/checkpoint.json", logPath = "runs/night-shift.log") {
-    this.checkpointPath = resolve(checkpointPath);
-    this.logPath = resolve(logPath);
+    this.checkpointPath = resolve(process.cwd(), checkpointPath);
+    this.logPath = resolve(process.cwd(), logPath);
   }
 
   public save(state: CheckpointState): void {
@@ -17,7 +17,7 @@ export class CheckpointStore {
     
     const dir = dirname(this.checkpointPath);
     if (!existsSync(dir)) {
-      mkdirSync(dir, { recursive: { mode: 0o755 } });
+      mkdirSync(dir, { recursive: true });
     }
 
     const tmpPath = `${this.checkpointPath}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp`;
@@ -70,7 +70,7 @@ export class CheckpointStore {
     
     const dir = dirname(this.logPath);
     if (!existsSync(dir)) {
-      mkdirSync(dir, { recursive: { mode: 0o755 } });
+      mkdirSync(dir, { recursive: true });
     }
     appendFileSync(this.logPath, formatted, "utf-8");
   }
