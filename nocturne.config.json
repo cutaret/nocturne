@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "projectKey": "cutaret_nocturne",
+  "worktreesDir": ".nocturne/worktrees",
+  "tmpDir": ".nocturne/tmp",
+  "checkpointFile": ".nocturne/checkpoint.json",
+  "logFile": "runs/night-shift.log",
+  "budgetUSD": 10.0,
+  "hours": 6
+}
