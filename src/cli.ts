@@ -51,17 +51,37 @@ program
   .option("--hours <n>", "Duration in hours", "6")
   .option("--budget <usd>", "Budget in USD", "10")
   .option("--dry-run", "Run in dry-run mode without external API calls", false)
+  .option("--pace-seconds <n>", "Pacing interval in seconds between steps", "120")
+  .option("--soak", "Keep running structured multi-wave passes until hours elapse", false)
   .action(async (options) => {
-    console.log(`Starting Nocturne shift (hours: ${options.hours}, budget: $${options.budget}, dryRun: ${options.dryRun})`);
+    console.log(`Starting Nocturne shift (hours: ${options.hours}, budget: $${options.budget}, dryRun: ${options.dryRun}, paceSeconds: ${options.paceSeconds}, soak: ${options.soak})`);
     const runner = new NightShiftRunner({
       baseRepoPath: options.target,
       hours: parseFloat(options.hours),
       budgetUSD: parseFloat(options.budget),
       dryRun: options.dryRun,
+      paceSeconds: parseInt(options.paceSeconds, 10),
+      soak: options.soak,
     });
 
+    // Handle clean SIGINT / SIGTERM shutdown by generating morning report automatically
+    const handleShutdown = () => {
+      console.log("\nReceived shutdown signal. Generating Morning Report...");
+      try {
+        const { MorningReportGenerator } = require("./report/morning-report.ts");
+        const reporter = new MorningReportGenerator({ baseRepoPath: options.target });
+        reporter.generate();
+        console.log("Morning Report generated successfully upon shutdown.");
+      } catch (e: any) {
+        console.error(`Failed to generate morning report on shutdown: ${e.message}`);
+      }
+      process.exit(0);
+    };
+    process.on("SIGINT", handleShutdown);
+    process.on("SIGTERM", handleShutdown);
+
     try {
-      await runner.runShift();
+      await runner.runShift(parseFloat(options.hours));
       console.log("Night shift completed successfully.");
     } catch (err: any) {
       console.error(`Night shift failed: ${err.message}`);

@@ -12,14 +12,48 @@ export interface MemoryRecord {
 
 export class MemoryLedger {
   private baseRepoPath: string;
+  private store: any = null;
 
   constructor(baseRepoPath: string) {
     this.baseRepoPath = baseRepoPath;
+    try {
+      const nocturneDir = join(this.baseRepoPath, ".nocturne");
+      if (!existsSync(nocturneDir)) {
+        mkdirSync(nocturneDir, { recursive: true });
+      }
+      const dbPath = join(nocturneDir, "memory.db");
+      // SqliteVectorMemoryStore.open may be async or sync depending on omega-memory
+      const opened = SqliteVectorMemoryStore.open(dbPath);
+      if (opened && typeof opened.then === "function") {
+        opened.then((s: any) => { this.store = s; }).catch(() => {});
+      } else {
+        this.store = opened;
+      }
+    } catch {
+      this.store = null;
+    }
   }
 
   public record(record: MemoryRecord): void {
     if (!record.scope || !record.workspaceId || !record.content || !record.tags || typeof record.importance !== "number") {
       throw new Error("Every put() must pass { scope, workspaceId, content, tags, importance }");
+    }
+    if (this.store && typeof this.store.put === "function") {
+      try {
+        const res = this.store.put({
+          scope: record.scope as any,
+          workspaceId: record.workspaceId,
+          content: record.content,
+          tags: record.tags,
+          importance: record.importance,
+        });
+        if (res && typeof res.catch === "function") {
+          res.catch(() => this.fallbackRecord(record));
+        }
+        return;
+      } catch {
+        // fallback
+      }
     }
     this.fallbackRecord(record);
   }
@@ -35,6 +69,20 @@ export class MemoryLedger {
   }
 
   public getMemories(): MemoryRecord[] {
+    if (this.store && typeof this.store.search === "function") {
+      try {
+        const results = this.store.search({});
+        if (results && !results.then && Array.isArray(results) && results.length > 0) {
+          return results.map((r: any) => ({
+            scope: r.scope || "project",
+            workspaceId: r.workspaceId || "unknown",
+            content: r.content || "",
+            tags: r.tags || [],
+            importance: r.importance || 1,
+          }));
+        }
+      } catch {}
+    }
     return this.fallbackRead();
   }
 
