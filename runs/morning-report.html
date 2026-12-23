@@ -5,88 +5,1343 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Nocturne Morning Shift Briefing</title>
 <style>
-  body { font-family: system-ui, -apple-system, sans-serif; background: #0b1020; color: #e2e8f0; margin: 0; padding: 2rem; line-height: 1.5; }
-  .container { max-width: 1080px; margin: 0 auto; }
-  header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 1rem; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap; }
-  h1 { margin: 0; font-size: 1.75rem; color: #f8fafc; }
-  .btn { background: #6366f1; color: #fff; border: none; padding: 0.65rem 1.1rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
-  .btn:hover { background: #4f46e5; }
-  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.85rem; margin-bottom: 2rem; }
-  .kpi { background: #131b31; border: 1px solid #1e293b; border-radius: 10px; padding: 1rem; }
-  .kpi-val { font-size: 1.5rem; font-weight: 700; color: #38bdf8; }
-  .kpi-lbl { font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
-  .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
-  .tab { background: #131b31; color: #cbd5e1; border: 1px solid #334155; padding: 0.4rem 0.9rem; border-radius: 6px; cursor: pointer; }
-  .tab.active { background: #38bdf8; color: #0b1020; border-color: #38bdf8; font-weight: 600; }
-  .card { background: #131b31; border: 1px solid #1e293b; border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; }
-  .card-head { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
-  .badge { font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 999px; }
-  .track-sonar { background: #1d4ed8; color: #dbeafe; }
-  .track-dedup { background: #6d28d9; color: #ede9fe; }
-  .track-boundary { background: #0f766e; color: #ccfbf1; }
-  .status-hardened, .status-verified_clean { background: #166534; color: #dcfce7; }
-  .status-rolled_back { background: #991b1b; color: #fee2e2; }
-  .status-rate_limited { background: #92400e; color: #fef3c7; }
-  .panel { background: #131b31; border: 1px solid #1e293b; border-radius: 10px; padding: 1.25rem; margin-top: 1.5rem; }
-  pre { background: #080c17; padding: 1rem; border-radius: 8px; overflow-x: auto; color: #cbd5e1; }
-  .muted { color: #94a3b8; }
-  .meta { font-size: 0.85rem; color: #94a3b8; margin-top: 0.25rem; }
+  :root {
+    --bg: #09090b;
+    --surface: #111114;
+    --surface-2: #18181c;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #fafafa;
+    --muted: #a1a1aa;
+    --subtle: #71717a;
+    --accent: #818cf8;
+    --ok: #34d399;
+    --ok-bg: rgba(16, 185, 129, 0.12);
+    --warn: #fbbf24;
+    --warn-bg: rgba(245, 158, 11, 0.12);
+    --err: #fb7185;
+    --err-bg: rgba(244, 63, 94, 0.12);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .shell { max-width: 1200px; margin: 0 auto; padding: 28px 24px 64px; }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, #1e1b4b, #312e81);
+    border: 1px solid rgba(129, 140, 248, 0.35);
+    display: grid; place-items: center; color: #c7d2fe; font-weight: 700; font-size: 15px;
+  }
+  h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+  .subtitle { color: var(--muted); font-size: 12px; margin-top: 2px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); display: inline-block; box-shadow: 0 0 8px rgba(52, 211, 153, 0.6); }
+  .actions { display: flex; gap: 10px; align-items: center; }
+  .btn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+    padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 500;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: border-color 0.15s, background 0.15s;
+  }
+  .btn:hover { border-color: var(--accent); background: #1e1e26; }
+  .btn-primary { background: #fafafa; color: #09090b; border-color: #fafafa; }
+  .btn-primary:hover { background: #e4e4e7; border-color: #e4e4e7; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .kpi-val { font-size: 28px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .kpi-sub { font-size: 12px; color: var(--subtle); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .val-ok { color: var(--ok); }
+  .val-warn { color: var(--warn); }
+  .val-err { color: var(--err); }
+  .split {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 960px) { .split { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
+  h2 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+  .panel-sub { margin: 0 0 14px; font-size: 12px; color: var(--muted); }
+  .legend { display: flex; gap: 12px; font-size: 11px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  .wave-row, .dawn-row { display: grid; grid-template-columns: 34px 1fr 34px; align-items: center; gap: 10px; margin-bottom: 9px; }
+  .dawn-row { grid-template-columns: 240px 1fr 36px; }
+  .wave-label, .wave-num { font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .wave-num { text-align: right; }
+  .wave-track { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; display: flex; }
+  .seg { height: 100%; }
+  .seg-ok { background: var(--ok); }
+  .seg-warn { background: var(--warn); }
+  .seg-err { background: var(--err); }
+  .seg-accent { background: var(--accent); }
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+    overflow-x: auto;
+  }
+  .nav-tab {
+    background: transparent; border: none; color: var(--muted); padding: 10px 14px;
+    font-size: 13px; font-weight: 500; cursor: pointer; border-bottom: 2px solid transparent;
+    display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--text); border-bottom-color: var(--text); }
+  .count-chip {
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 11px; padding: 1px 6px; border-radius: 999px;
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .filter-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .filter-btn {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;
+  }
+  .filter-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+  .search-input {
+    background: var(--bg); border: 1px solid var(--border-strong); color: var(--text);
+    padding: 6px 12px; border-radius: 8px; font-size: 12px; width: 240px; outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    text-align: left; color: var(--subtle); font-weight: 500; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.04em; padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+  .mono { font-family: var(--mono); font-size: 12px; }
+  .file-col { color: #e4e4e7; white-space: nowrap; }
+  .muted-col { color: var(--subtle); white-space: nowrap; }
+  .num-col { text-align: right; white-space: nowrap; }
+  .detail-col { color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .row-time { font-size: 11px; color: var(--subtle); }
+  .pill {
+    display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px;
+    border-radius: 999px; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap;
+  }
+  .pill-ok { background: var(--ok-bg); color: var(--ok); }
+  .pill-warn { background: var(--warn-bg); color: var(--warn); }
+  .pill-err { background: var(--err-bg); color: var(--err); }
+  .track-tag {
+    font-family: var(--mono); font-size: 11px; padding: 2px 7px; border-radius: 6px;
+    border: 1px solid var(--border-strong); color: #d4d4d8; background: var(--surface-2);
+    text-transform: uppercase;
+  }
+  .dots { display: inline-flex; gap: 5px; align-items: center; }
+  .dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  .dot-ok { background: var(--ok); }
+  .dot-warn { background: var(--warn); }
+  .dot-err { background: var(--err); }
+  .dot-none { background: rgba(255, 255, 255, 0.07); }
+  .rb-item { border: 1px solid var(--border); background: var(--bg); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+  .rb-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .rb-body { color: var(--muted); font-size: 13px; }
+  .raw-toggle { margin-top: 6px; }
+  .raw-toggle summary { cursor: pointer; font-size: 11px; color: var(--accent); user-select: none; }
+  .raw-toggle pre, .log-box {
+    margin: 8px 0 0; padding: 12px; background: #050507; border: 1px solid var(--border);
+    border-radius: 8px; font-family: var(--mono); font-size: 11.5px; color: #d4d4d8;
+    overflow-x: auto; white-space: pre-wrap; word-break: break-word; line-height: 1.55;
+  }
+  .log-ok { color: var(--ok); }
+  .log-warn { color: var(--warn); }
+  .log-err { color: var(--err); }
+  .empty-state, .empty-cell { color: var(--subtle); text-align: center; padding: 24px; }
+  .matrix-scroll { max-height: 290px; overflow-y: auto; }
 </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <div>
-      <h1>Nocturne Morning Shift Briefing</h1>
-      <div class="muted">Generated 2026-12-23T16:08:07.590Z &middot; Waves: 0 &middot; Rate-limit cooldowns: 0</div>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">N</div>
+      <div>
+        <h1>Nocturne Morning Shift Briefing</h1>
+        <div class="subtitle">
+          <span><span class="status-dot"></span> Shift Verified</span>
+          <span class="mono">Run run-1797964167138</span>
+          <span>Span 18h 33m (1 recovery)</span>
+          <span>Est. Spend $0.0028</span>
+        </div>
+      </div>
     </div>
-    <button class="btn" id="audioBtn">Play 30s Audio Handover</button>
+    <div class="actions">
+      <button class="btn btn-primary" id="audioBtn">Play 30s Audio Handover</button>
+    </div>
   </header>
   <section class="kpi-grid">
-    <div class="kpi"><div class="kpi-val">29h 58m</div><div class="kpi-lbl">Shift Duration</div></div>
-    <div class="kpi"><div class="kpi-val">3</div><div class="kpi-lbl">Modules Verified</div></div>
-    <div class="kpi"><div class="kpi-val">0</div><div class="kpi-lbl">Mutants Killed</div></div>
-    <div class="kpi"><div class="kpi-val">0</div><div class="kpi-lbl">Duplicates Extracted</div></div>
-    <div class="kpi"><div class="kpi-val">0</div><div class="kpi-lbl">Honest Rollbacks</div></div>
-    <div class="kpi"><div class="kpi-val">1</div><div class="kpi-lbl">Crash Recoveries</div></div>
-    <div class="kpi"><div class="kpi-val">$0.00</div><div class="kpi-lbl">Estimated Spend</div></div>
-  </section>
-  <section>
-    <h2>Hardening Activity by Track</h2>
-    <div class="tabs">
-      <button class="tab active" data-filter="all">All</button>
-      <button class="tab" data-filter="sonar">Track 1: Sonar/Security</button>
-      <button class="tab" data-filter="dedup">Track 2: Dedup</button>
-      <button class="tab" data-filter="boundary">Track 3: Boundary</button>
+    <div class="kpi">
+      <div class="kpi-label"><span>Modules Verified</span><span class="val-ok">94%</span></div>
+      <div class="kpi-val val-ok">79</div>
+      <div class="kpi-sub">Passed 4-Lock Trust Gate</div>
     </div>
-    <div id="cards"><p class="muted">No individual work item outcomes recorded yet.</p></div>
+    <div class="kpi">
+      <div class="kpi-label"><span>Active Shift</span><span>7 waves</span></div>
+      <div class="kpi-val">6h 18m</div>
+      <div class="kpi-sub">Total span: 18h 33m</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label"><span>Honest Rollbacks</span></div>
+      <div class="kpi-val val-err">5</div>
+      <div class="kpi-sub">Zero unverified edits merged</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label"><span>Rate-Limit Cooldowns</span></div>
+      <div class="kpi-val val-warn">5</div>
+      <div class="kpi-sub">Bounded backoff · 0 crashes</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label"><span>Crash Recoveries</span></div>
+      <div class="kpi-val">1</div>
+      <div class="kpi-sub">Atomic checkpoint resumes</div>
+    </div>
   </section>
-  <section class="panel">
-    <h2>Honest Rollback Ledger</h2>
-    <ul><li class="muted">Zero rollbacks recorded — all verified changes passed the 4-Lock Gate.</li></ul>
+  <section class="split">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Wave Throughput</h2>
+        <div class="legend">
+          <span><i class="swatch seg-ok"></i>Verified</span>
+          <span><i class="swatch seg-warn"></i>Cooldown</span>
+          <span><i class="swatch seg-err"></i>Rollback</span>
+        </div>
+      </div>
+      <p class="panel-sub">Per-wave execution volume across soak passes.</p>
+      <div class="wave-row">
+      <div class="wave-label">W1</div>
+      <div class="wave-track">
+        <div class="seg seg-ok" style="width:57.1%" title="Verified: 8"></div>
+        <div class="seg seg-warn" style="width:7.1%" title="Rate-limited: 1"></div>
+        <div class="seg seg-err" style="width:35.7%" title="Rolled back: 5"></div>
+      </div>
+      <div class="wave-num">14</div>
+    </div>
+<div class="wave-row">
+      <div class="wave-label">W2</div>
+      <div class="wave-track">
+        <div class="seg seg-ok" style="width:100.0%" title="Verified: 14"></div>
+        <div class="seg seg-warn" style="width:0.0%" title="Rate-limited: 0"></div>
+        <div class="seg seg-err" style="width:0.0%" title="Rolled back: 0"></div>
+      </div>
+      <div class="wave-num">14</div>
+    </div>
+<div class="wave-row">
+      <div class="wave-label">W3</div>
+      <div class="wave-track">
+        <div class="seg seg-ok" style="width:92.9%" title="Verified: 13"></div>
+        <div class="seg seg-warn" style="width:7.1%" title="Rate-limited: 1"></div>
+        <div class="seg seg-err" style="width:0.0%" title="Rolled back: 0"></div>
+      </div>
+      <div class="wave-num">14</div>
+    </div>
+<div class="wave-row">
+      <div class="wave-label">W4</div>
+      <div class="wave-track">
+        <div class="seg seg-ok" style="width:100.0%" title="Verified: 14"></div>
+        <div class="seg seg-warn" style="width:0.0%" title="Rate-limited: 0"></div>
+        <div class="seg seg-err" style="width:0.0%" title="Rolled back: 0"></div>
+      </div>
+      <div class="wave-num">14</div>
+    </div>
+<div class="wave-row">
+      <div class="wave-label">W5</div>
+      <div class="wave-track">
+        <div class="seg seg-ok" style="width:92.9%" title="Verified: 13"></div>
+        <div class="seg seg-warn" style="width:7.1%" title="Rate-limited: 1"></div>
+        <div class="seg seg-err" style="width:0.0%" title="Rolled back: 0"></div>
+      </div>
+      <div class="wave-num">14</div>
+    </div>
+<div class="wave-row">
+      <div class="wave-label">W6</div>
+      <div class="wave-track">
+        <div class="seg seg-ok" style="width:85.7%" title="Verified: 12"></div>
+        <div class="seg seg-warn" style="width:14.3%" title="Rate-limited: 2"></div>
+        <div class="seg seg-err" style="width:0.0%" title="Rolled back: 0"></div>
+      </div>
+      <div class="wave-num">14</div>
+    </div>
+<div class="wave-row">
+      <div class="wave-label">W7</div>
+      <div class="wave-track">
+        <div class="seg seg-ok" style="width:35.7%" title="Verified: 5"></div>
+        <div class="seg seg-warn" style="width:0.0%" title="Rate-limited: 0"></div>
+        <div class="seg seg-err" style="width:0.0%" title="Rolled back: 0"></div>
+      </div>
+      <div class="wave-num">5</div>
+    </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Module Health Matrix</h2>
+        <span class="muted-col mono">W1 &rarr; W7</span>
+      </div>
+      <div class="matrix-scroll table-wrap">
+        <table>
+          <thead>
+            <tr><th>Module</th><th>Track</th><th>Waves</th><th class="num-col">Result</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+        <td class="mono file-col">src/cli.ts</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><div class="dots"><span class="dot dot-warn" title="Wave 1: rate limited"></span><span class="dot dot-ok" title="Wave 2: verified clean"></span><span class="dot dot-ok" title="Wave 3: verified clean"></span><span class="dot dot-ok" title="Wave 4: verified clean"></span><span class="dot dot-ok" title="Wave 5: verified clean"></span><span class="dot dot-ok" title="Wave 6: verified clean"></span><span class="dot dot-ok" title="Wave 7: verified clean"></span></div></td>
+        <td class="num-col"><span class="pill pill-ok">6 verified</span></td>
+      </tr>
+<tr>
+        <td class="mono file-col">src/intake/concerns-loader.ts</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><div class="dots"><span class="dot dot-err" title="Wave 1: rolled back"></span><span class="dot dot-ok" title="Wave 2: verified clean"></span><span class="dot dot-ok" title="Wave 3: verified clean"></span><span class="dot dot-ok" title="Wave 4: verified clean"></span><span class="dot dot-ok" title="Wave 5: verified clean"></span><span class="dot dot-ok" title="Wave 6: verified clean"></span><span class="dot dot-ok" title="Wave 7: verified clean"></span></div></td>
+        <td class="num-col"><span class="pill pill-err">6 ok · 1 rb</span></td>
+      </tr>
+<tr>
+        <td class="mono file-col">src/intake/git-diff-scout.ts</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><div class="dots"><span class="dot dot-err" title="Wave 1: rolled back"></span><span class="dot dot-ok" title="Wave 2: verified clean"></span><span class="dot dot-ok" title="Wave 3: verified clean"></span><span class="dot dot-ok" title="Wave 4: verified clean"></span><span class="dot dot-ok" title="Wave 5: verified clean"></span><span class="dot dot-warn" title="Wave 6: rate limited"></span><span class="dot dot-ok" title="Wave 7: verified clean"></span></div></td>
+        <td class="num-col"><span class="pill pill-err">5 ok · 1 rb</span></td>
+      </tr>
+<tr>
+        <td class="mono file-col">src/memory/dawn-consolidator.ts</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><div class="dots"><span class="dot dot-err" title="Wave 1: rolled back"></span><span class="dot dot-ok" title="Wave 2: verified clean"></span><span class="dot dot-ok" title="Wave 3: verified clean"></span><span class="dot dot-ok" title="Wave 4: verified clean"></span><span class="dot dot-ok" title="Wave 5: verified clean"></span><span class="dot dot-warn" title="Wave 6: rate limited"></span><span class="dot dot-ok" title="Wave 7: verified clean"></span></div></td>
+        <td class="num-col"><span class="pill pill-err">5 ok · 1 rb</span></td>
+      </tr>
+<tr>
+        <td class="mono file-col">src/memory/memory-ledger.ts</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><div class="dots"><span class="dot dot-err" title="Wave 1: rolled back"></span><span class="dot dot-ok" title="Wave 2: verified clean"></span><span class="dot dot-ok" title="Wave 3: verified clean"></span><span class="dot dot-ok" title="Wave 4: verified clean"></span><span class="dot dot-ok" title="Wave 5: verified clean"></span><span class="dot dot-ok" title="Wave 6: verified clean"></span><span class="dot dot-ok" title="Wave 7: verified clean"></span></div></td>
+        <td class="num-col"><span class="pill pill-err">6 ok · 1 rb</span></td>
+      </tr>
+<tr>
+        <td class="mono file-col">src/orchestrator/checkpoint-store.ts</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><div class="dots"><span class="dot dot-ok" title="Wave 1: verified clean"></span><span class="dot dot-ok" title="Wave 2: verified clean"></span><span class="dot dot-ok" title="Wave 3: verified clean"></span><span class="dot dot-ok" title="Wave 4: verified clean"></span><span class="dot dot-ok" title="Wave 5: verified clean"></span><span class="dot dot-ok" title="Wave 6: verified clean"></span><span class="dot dot-none" title="Wave 7: none"></span></div></td>
+        <td class="num-col"><span class="pill pill-ok">6 verified</span></td>
+      </tr>
+<tr>
+        <td class="mono file-col">src/orchestrator/night-shift-workflow.ts</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><div class="dots"><span class="dot dot-ok" title="Wave 1: verified clean"></span><span class="dot dot-ok" title="Wave 2: verified clean"></span><span class="dot dot-ok" title="Wave 3: verified clean"></span><span class="dot dot-ok" title="Wave 4: verified clean"></span><span class="dot dot-ok" title="Wave 5: verified clean"></span><span class="dot dot-ok" title="Wave 6: verified clean"></span><span class="dot dot-none" title="Wave 7: none"></span></div></td>
+        <td class="num-col"><span class="pill pill-ok">6 verified</span></td>
+      </tr>
+<tr>
+        <td class="mono file-col">src/orchestrator/worktree-pool.ts</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><div class="dots"><span class="dot dot-ok" title="Wave 1: verified clean"></span><span class="dot dot-ok" title="Wave 2: verified clean"></span><span class="dot dot-ok" title="Wave 3: verified clean"></span><span class="dot dot-ok" title="Wave 4: verified clean"></span><span class="dot dot-ok" title="Wave 5: verified clean"></span><span class="dot dot-ok" title="Wave 6: verified clean"></span><span class="dot dot-none" title="Wave 7: none"></span></div></td>
+        <td class="num-col"><span class="pill pill-ok">6 verified</span></td>
+      </tr>
+<tr>
+        <td class="mono file-col">src/tirion/headless-worker.ts</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><div class="dots"><span class="dot dot-err" title="Wave 1: rolled back"></span><span class="dot dot-ok" title="Wave 2: verified clean"></span><span class="dot dot-warn" title="Wave 3: rate limited"></span><span class="dot dot-ok" title="Wave 4: verified clean"></span><span class="dot dot-ok" title="Wave 5: verified clean"></span><span class="dot dot-ok" title="Wave 6: verified clean"></span><span class="dot dot-none" title="Wave 7: none"></span></div></td>
+        <td class="num-col"><span class="pill pill-err">4 ok · 1 rb</span></td>
+      </tr>
+<tr>
+        <td class="mono file-col">src/tracks/track2-dedup.ts</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><div class="dots"><span class="dot dot-ok" title="Wave 1: verified clean"></span><span class="dot dot-ok" title="Wave 2: verified clean"></span><span class="dot dot-ok" title="Wave 3: verified clean"></span><span class="dot dot-ok" title="Wave 4: verified clean"></span><span class="dot dot-warn" title="Wave 5: rate limited"></span><span class="dot dot-ok" title="Wave 6: verified clean"></span><span class="dot dot-none" title="Wave 7: none"></span></div></td>
+        <td class="num-col"><span class="pill pill-ok">5 verified</span></td>
+      </tr>
+<tr>
+        <td class="mono file-col">src/tracks/track3-boundary.ts</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><div class="dots"><span class="dot dot-ok" title="Wave 1: verified clean"></span><span class="dot dot-ok" title="Wave 2: verified clean"></span><span class="dot dot-ok" title="Wave 3: verified clean"></span><span class="dot dot-ok" title="Wave 4: verified clean"></span><span class="dot dot-ok" title="Wave 5: verified clean"></span><span class="dot dot-ok" title="Wave 6: verified clean"></span><span class="dot dot-none" title="Wave 7: none"></span></div></td>
+        <td class="num-col"><span class="pill pill-ok">6 verified</span></td>
+      </tr>
+<tr>
+        <td class="mono file-col">src/types/schemas.ts</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><div class="dots"><span class="dot dot-ok" title="Wave 1: verified clean"></span><span class="dot dot-ok" title="Wave 2: verified clean"></span><span class="dot dot-ok" title="Wave 3: verified clean"></span><span class="dot dot-ok" title="Wave 4: verified clean"></span><span class="dot dot-ok" title="Wave 5: verified clean"></span><span class="dot dot-ok" title="Wave 6: verified clean"></span><span class="dot dot-none" title="Wave 7: none"></span></div></td>
+        <td class="num-col"><span class="pill pill-ok">6 verified</span></td>
+      </tr>
+<tr>
+        <td class="mono file-col">src/verify/anticheat-diff.ts</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><div class="dots"><span class="dot dot-ok" title="Wave 1: verified clean"></span><span class="dot dot-ok" title="Wave 2: verified clean"></span><span class="dot dot-ok" title="Wave 3: verified clean"></span><span class="dot dot-ok" title="Wave 4: verified clean"></span><span class="dot dot-ok" title="Wave 5: verified clean"></span><span class="dot dot-ok" title="Wave 6: verified clean"></span><span class="dot dot-none" title="Wave 7: none"></span></div></td>
+        <td class="num-col"><span class="pill pill-ok">6 verified</span></td>
+      </tr>
+<tr>
+        <td class="mono file-col">src/verify/four-lock-gate.ts</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><div class="dots"><span class="dot dot-ok" title="Wave 1: verified clean"></span><span class="dot dot-ok" title="Wave 2: verified clean"></span><span class="dot dot-ok" title="Wave 3: verified clean"></span><span class="dot dot-ok" title="Wave 4: verified clean"></span><span class="dot dot-ok" title="Wave 5: verified clean"></span><span class="dot dot-ok" title="Wave 6: verified clean"></span><span class="dot dot-none" title="Wave 7: none"></span></div></td>
+        <td class="num-col"><span class="pill pill-ok">6 verified</span></td>
+      </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </section>
-  <section class="panel">
-    <h2>Dawn Consolidation</h2>
-    <pre>No systemic cross-file patterns recorded yet.</pre>
+  <nav class="nav-tabs" role="tablist">
+    <button class="nav-tab active" data-pane="pane-activity">Execution Activity <span class="count-chip" id="activityCount">89</span></button>
+    <button class="nav-tab" data-pane="pane-rollbacks">Honest Rollback Ledger <span class="count-chip">5</span></button>
+    <button class="nav-tab" data-pane="pane-dawn">Dawn Consolidation</button>
+    <button class="nav-tab" data-pane="pane-log">Shift Log Tail</button>
+  </nav>
+  <section class="panel tab-pane active" id="pane-activity">
+    <div class="toolbar">
+      <div class="filter-group">
+        <button class="filter-btn active" data-track-filter="all">All Tracks</button>
+        <button class="filter-btn" data-track-filter="sonar">Sonar</button>
+        <button class="filter-btn" data-track-filter="dedup">Dedup</button>
+        <button class="filter-btn" data-track-filter="boundary">Boundary</button>
+      </div>
+      <div class="filter-group">
+        <button class="filter-btn active" data-status-filter="all">All Statuses</button>
+        <button class="filter-btn" data-status-filter="verified_clean">Verified</button>
+        <button class="filter-btn" data-status-filter="rolled_back">Rolled Back</button>
+        <button class="filter-btn" data-status-filter="rate_limited">Rate Limited</button>
+        <input type="search" id="searchInput" class="search-input" placeholder="Filter files or details (press /)" />
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Wave</th><th>Track</th><th>Status</th><th>Module</th><th>Verification Detail</th></tr>
+        </thead>
+        <tbody id="activityBody">
+          <tr class="activity-row" data-track="sonar" data-status="rate_limited" data-search="src/cli.ts sonar rate_limited provider rate-limited; entered graceful 180s cooldown.">
+        <td class="mono muted-col">W1</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-warn">rate limited</span></td>
+        <td class="mono file-col">src/cli.ts</td>
+        <td class="detail-col">Provider rate-limited; entered graceful 180s cooldown.<span class="row-time mono">18:30:11Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="rolled_back" data-search="src/intake/git-diff-scout.ts sonar rolled_back worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00057">
+        <td class="mono muted-col">W1</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-err">rolled back</span></td>
+        <td class="mono file-col">src/intake/git-diff-scout.ts</td>
+        <td class="detail-col">Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00057<details class="raw-toggle"><summary>Inspect worker stderr</summary><pre>Tirion exited with code 1: 65,&quot;estimated_usd_micros&quot;:568,&quot;usd_origin&quot;:&quot;local_estimate&quot;,&quot;pricing&quot;:[{&quot;origin&quot;:&quot;models_dev_reference&quot;,&quot;estimate_only&quot;:false,&quot;accounting_unavailable&quot;:false}],&quot;service_tier&quot;:&quot;standard&quot;,&quot;service_tier_source&quot;:&quot;served&quot;}]}},&quot;provider&quot;:&quot;google&quot;,&quot;configured_model&quot;:&quot;gemini-3.5-fl</pre></details><span class="row-time mono">06:48:31Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="rolled_back" data-search="src/intake/concerns-loader.ts dedup rolled_back worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00056">
+        <td class="mono muted-col">W1</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-err">rolled back</span></td>
+        <td class="mono file-col">src/intake/concerns-loader.ts</td>
+        <td class="detail-col">Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00056<details class="raw-toggle"><summary>Inspect worker stderr</summary><pre>Tirion exited with code 1: 24,&quot;estimated_usd_micros&quot;:557,&quot;usd_origin&quot;:&quot;local_estimate&quot;,&quot;pricing&quot;:[{&quot;origin&quot;:&quot;models_dev_reference&quot;,&quot;estimate_only&quot;:false,&quot;accounting_unavailable&quot;:false}],&quot;service_tier&quot;:&quot;standard&quot;,&quot;service_tier_source&quot;:&quot;served&quot;}]}},&quot;provider&quot;:&quot;google&quot;,&quot;configured_model&quot;:&quot;gemini-3.5-fl</pre></details><span class="row-time mono">06:53:01Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="rolled_back" data-search="src/memory/dawn-consolidator.ts sonar rolled_back worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00053">
+        <td class="mono muted-col">W1</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-err">rolled back</span></td>
+        <td class="mono file-col">src/memory/dawn-consolidator.ts</td>
+        <td class="detail-col">Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00053<details class="raw-toggle"><summary>Inspect worker stderr</summary><pre>Tirion exited with code 1: 40,&quot;estimated_usd_micros&quot;:535,&quot;usd_origin&quot;:&quot;local_estimate&quot;,&quot;pricing&quot;:[{&quot;origin&quot;:&quot;models_dev_reference&quot;,&quot;estimate_only&quot;:false,&quot;accounting_unavailable&quot;:false}],&quot;service_tier&quot;:&quot;standard&quot;,&quot;service_tier_source&quot;:&quot;served&quot;}]}},&quot;provider&quot;:&quot;google&quot;,&quot;configured_model&quot;:&quot;gemini-3.5-fl</pre></details><span class="row-time mono">06:57:17Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="rolled_back" data-search="src/memory/memory-ledger.ts dedup rolled_back worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00055">
+        <td class="mono muted-col">W1</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-err">rolled back</span></td>
+        <td class="mono file-col">src/memory/memory-ledger.ts</td>
+        <td class="detail-col">Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00055<details class="raw-toggle"><summary>Inspect worker stderr</summary><pre>Tirion exited with code 1: 06,&quot;estimated_usd_micros&quot;:553,&quot;usd_origin&quot;:&quot;local_estimate&quot;,&quot;pricing&quot;:[{&quot;origin&quot;:&quot;models_dev_reference&quot;,&quot;estimate_only&quot;:false,&quot;accounting_unavailable&quot;:false}],&quot;service_tier&quot;:&quot;standard&quot;,&quot;service_tier_source&quot;:&quot;served&quot;}]}},&quot;provider&quot;:&quot;google&quot;,&quot;configured_model&quot;:&quot;gemini-3.5-fl</pre></details><span class="row-time mono">07:02:25Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="boundary" data-status="verified_clean" data-search="src/orchestrator/checkpoint-store.ts boundary verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W1</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/orchestrator/checkpoint-store.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">07:06:09Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/orchestrator/night-shift-workflow.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W1</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/orchestrator/night-shift-workflow.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">07:09:42Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/orchestrator/worktree-pool.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W1</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/orchestrator/worktree-pool.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">07:13:39Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="boundary" data-status="rolled_back" data-search="src/tirion/headless-worker.ts boundary rolled_back worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00057">
+        <td class="mono muted-col">W1</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><span class="pill pill-err">rolled back</span></td>
+        <td class="mono file-col">src/tirion/headless-worker.ts</td>
+        <td class="detail-col">Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00057<details class="raw-toggle"><summary>Inspect worker stderr</summary><pre>Tirion exited with code 1: 61,&quot;estimated_usd_micros&quot;:567,&quot;usd_origin&quot;:&quot;local_estimate&quot;,&quot;pricing&quot;:[{&quot;origin&quot;:&quot;models_dev_reference&quot;,&quot;estimate_only&quot;:false,&quot;accounting_unavailable&quot;:false}],&quot;service_tier&quot;:&quot;standard&quot;,&quot;service_tier_source&quot;:&quot;served&quot;}]}},&quot;provider&quot;:&quot;google&quot;,&quot;configured_model&quot;:&quot;gemini-3.5-fl</pre></details><span class="row-time mono">07:18:14Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/tracks/track2-dedup.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W1</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/tracks/track2-dedup.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">07:21:52Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/tracks/track3-boundary.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W1</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/tracks/track3-boundary.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">07:25:38Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="boundary" data-status="verified_clean" data-search="src/types/schemas.ts boundary verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W1</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/types/schemas.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">07:29:22Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/verify/anticheat-diff.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W1</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/verify/anticheat-diff.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">07:33:21Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/verify/four-lock-gate.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W1</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/verify/four-lock-gate.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">07:36:54Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/cli.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W2</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/cli.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">07:40:25Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/intake/git-diff-scout.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W2</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/intake/git-diff-scout.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">07:44:35Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/intake/concerns-loader.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W2</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/intake/concerns-loader.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">07:48:59Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/memory/dawn-consolidator.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W2</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/memory/dawn-consolidator.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">07:52:33Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/memory/memory-ledger.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W2</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/memory/memory-ledger.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">07:56:57Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="boundary" data-status="verified_clean" data-search="src/orchestrator/checkpoint-store.ts boundary verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W2</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/orchestrator/checkpoint-store.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">08:01:06Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/orchestrator/night-shift-workflow.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W2</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/orchestrator/night-shift-workflow.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">08:05:07Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/orchestrator/worktree-pool.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W2</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/orchestrator/worktree-pool.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">08:08:48Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="boundary" data-status="verified_clean" data-search="src/tirion/headless-worker.ts boundary verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W2</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/tirion/headless-worker.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">08:12:58Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/tracks/track2-dedup.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W2</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/tracks/track2-dedup.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">08:16:45Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/tracks/track3-boundary.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W2</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/tracks/track3-boundary.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">08:20:25Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="boundary" data-status="verified_clean" data-search="src/types/schemas.ts boundary verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W2</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/types/schemas.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">08:23:56Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/verify/anticheat-diff.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W2</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/verify/anticheat-diff.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">08:27:42Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/verify/four-lock-gate.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W2</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/verify/four-lock-gate.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">08:31:16Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/cli.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W3</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/cli.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">08:34:59Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/intake/git-diff-scout.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W3</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/intake/git-diff-scout.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">08:38:40Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/intake/concerns-loader.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W3</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/intake/concerns-loader.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">08:42:13Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/memory/dawn-consolidator.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W3</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/memory/dawn-consolidator.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">08:45:48Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/memory/memory-ledger.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W3</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/memory/memory-ledger.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">08:49:55Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="boundary" data-status="verified_clean" data-search="src/orchestrator/checkpoint-store.ts boundary verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W3</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/orchestrator/checkpoint-store.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">08:53:54Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/orchestrator/night-shift-workflow.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W3</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/orchestrator/night-shift-workflow.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">08:57:31Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/orchestrator/worktree-pool.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W3</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/orchestrator/worktree-pool.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">09:01:15Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="boundary" data-status="rate_limited" data-search="src/tirion/headless-worker.ts boundary rate_limited provider rate-limited; entered graceful 360s cooldown.">
+        <td class="mono muted-col">W3</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><span class="pill pill-warn">rate limited</span></td>
+        <td class="mono file-col">src/tirion/headless-worker.ts</td>
+        <td class="detail-col">Provider rate-limited; entered graceful 360s cooldown.<span class="row-time mono">09:05:28Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/tracks/track2-dedup.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W3</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/tracks/track2-dedup.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">09:15:03Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/tracks/track3-boundary.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W3</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/tracks/track3-boundary.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">09:18:44Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="boundary" data-status="verified_clean" data-search="src/types/schemas.ts boundary verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W3</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/types/schemas.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">09:22:37Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/verify/anticheat-diff.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W3</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/verify/anticheat-diff.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">09:26:11Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/verify/four-lock-gate.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W3</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/verify/four-lock-gate.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">09:29:51Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/cli.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W4</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/cli.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">09:33:50Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/intake/git-diff-scout.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W4</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/intake/git-diff-scout.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">09:37:48Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/intake/concerns-loader.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W4</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/intake/concerns-loader.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">09:41:19Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/memory/dawn-consolidator.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W4</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/memory/dawn-consolidator.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">09:45:07Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/memory/memory-ledger.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W4</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/memory/memory-ledger.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">09:48:38Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="boundary" data-status="verified_clean" data-search="src/orchestrator/checkpoint-store.ts boundary verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W4</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/orchestrator/checkpoint-store.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">09:52:21Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/orchestrator/night-shift-workflow.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W4</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/orchestrator/night-shift-workflow.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">09:55:52Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/orchestrator/worktree-pool.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W4</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/orchestrator/worktree-pool.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">09:59:32Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="boundary" data-status="verified_clean" data-search="src/tirion/headless-worker.ts boundary verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W4</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/tirion/headless-worker.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">10:03:05Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/tracks/track2-dedup.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W4</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/tracks/track2-dedup.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">10:06:51Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/tracks/track3-boundary.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W4</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/tracks/track3-boundary.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">10:10:47Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="boundary" data-status="verified_clean" data-search="src/types/schemas.ts boundary verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W4</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/types/schemas.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">10:14:22Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/verify/anticheat-diff.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W4</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/verify/anticheat-diff.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">10:18:00Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/verify/four-lock-gate.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W4</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/verify/four-lock-gate.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">10:21:37Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/cli.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W5</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/cli.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">10:25:11Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/intake/git-diff-scout.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W5</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/intake/git-diff-scout.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">10:29:23Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/intake/concerns-loader.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W5</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/intake/concerns-loader.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">10:32:54Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/memory/dawn-consolidator.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W5</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/memory/dawn-consolidator.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">10:36:53Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/memory/memory-ledger.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W5</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/memory/memory-ledger.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">10:40:30Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="boundary" data-status="verified_clean" data-search="src/orchestrator/checkpoint-store.ts boundary verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W5</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/orchestrator/checkpoint-store.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">10:44:04Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/orchestrator/night-shift-workflow.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W5</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/orchestrator/night-shift-workflow.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">10:47:35Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/orchestrator/worktree-pool.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W5</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/orchestrator/worktree-pool.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">10:51:07Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="boundary" data-status="verified_clean" data-search="src/tirion/headless-worker.ts boundary verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W5</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/tirion/headless-worker.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">10:55:08Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="rate_limited" data-search="src/tracks/track2-dedup.ts sonar rate_limited provider rate-limited; entered graceful 540s cooldown.">
+        <td class="mono muted-col">W5</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-warn">rate limited</span></td>
+        <td class="mono file-col">src/tracks/track2-dedup.ts</td>
+        <td class="detail-col">Provider rate-limited; entered graceful 540s cooldown.<span class="row-time mono">10:58:50Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/tracks/track3-boundary.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W5</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/tracks/track3-boundary.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">11:11:31Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="boundary" data-status="verified_clean" data-search="src/types/schemas.ts boundary verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W5</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/types/schemas.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">11:15:17Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/verify/anticheat-diff.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W5</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/verify/anticheat-diff.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">11:18:51Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/verify/four-lock-gate.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W5</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/verify/four-lock-gate.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">11:22:27Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/cli.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W6</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/cli.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">11:26:28Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="rate_limited" data-search="src/intake/git-diff-scout.ts sonar rate_limited provider rate-limited; entered graceful 720s cooldown.">
+        <td class="mono muted-col">W6</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-warn">rate limited</span></td>
+        <td class="mono file-col">src/intake/git-diff-scout.ts</td>
+        <td class="detail-col">Provider rate-limited; entered graceful 720s cooldown.<span class="row-time mono">11:30:56Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/intake/concerns-loader.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W6</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/intake/concerns-loader.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">11:46:50Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="rate_limited" data-search="src/memory/dawn-consolidator.ts sonar rate_limited provider rate-limited; entered graceful 900s cooldown.">
+        <td class="mono muted-col">W6</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-warn">rate limited</span></td>
+        <td class="mono file-col">src/memory/dawn-consolidator.ts</td>
+        <td class="detail-col">Provider rate-limited; entered graceful 900s cooldown.<span class="row-time mono">11:50:29Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/memory/memory-ledger.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W6</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/memory/memory-ledger.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">12:09:31Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="boundary" data-status="verified_clean" data-search="src/orchestrator/checkpoint-store.ts boundary verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W6</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/orchestrator/checkpoint-store.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">12:13:02Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/orchestrator/night-shift-workflow.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W6</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/orchestrator/night-shift-workflow.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">12:16:37Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/orchestrator/worktree-pool.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W6</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/orchestrator/worktree-pool.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">12:20:09Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="boundary" data-status="verified_clean" data-search="src/tirion/headless-worker.ts boundary verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W6</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/tirion/headless-worker.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">12:24:09Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/tracks/track2-dedup.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W6</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/tracks/track2-dedup.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">12:28:09Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/tracks/track3-boundary.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W6</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/tracks/track3-boundary.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">12:32:23Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="boundary" data-status="verified_clean" data-search="src/types/schemas.ts boundary verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W6</td>
+        <td><span class="track-tag track-boundary">boundary</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/types/schemas.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">12:35:52Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/verify/anticheat-diff.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W6</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/verify/anticheat-diff.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">12:39:25Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/verify/four-lock-gate.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W6</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/verify/four-lock-gate.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">12:43:44Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/cli.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W7</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/cli.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">12:47:21Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/intake/git-diff-scout.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W7</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/intake/git-diff-scout.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">12:51:14Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/intake/concerns-loader.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W7</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/intake/concerns-loader.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">12:54:54Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="sonar" data-status="verified_clean" data-search="src/memory/dawn-consolidator.ts sonar verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W7</td>
+        <td><span class="track-tag track-sonar">sonar</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/memory/dawn-consolidator.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">12:58:57Z</span></td>
+      </tr>
+<tr class="activity-row" data-track="dedup" data-status="verified_clean" data-search="src/memory/memory-ledger.ts dedup verified_clean verified clean through 4-lock gate (no edits required).">
+        <td class="mono muted-col">W7</td>
+        <td><span class="track-tag track-dedup">dedup</span></td>
+        <td><span class="pill pill-ok">verified clean</span></td>
+        <td class="mono file-col">src/memory/memory-ledger.ts</td>
+        <td class="detail-col">Verified clean through 4-Lock Gate (no edits required).<span class="row-time mono">13:03:08Z</span></td>
+      </tr>
+        </tbody>
+      </table>
+      <div id="noMatches" class="empty-state" style="display:none;">No shift events match the current filter.</div>
+    </div>
+  </section>
+  <section class="panel tab-pane" id="pane-rollbacks">
+    <div class="panel-header">
+      <h2>Honest Rollback Ledger</h2>
+      <span class="muted-col">Every failed or unverified worker exit is cleanly reverted</span>
+    </div>
+    <div class="rb-item">
+        <div class="rb-head">
+          <span class="pill pill-err">ROLLED BACK</span>
+          <span class="track-tag track-sonar">sonar</span>
+          <span class="mono">src/intake/git-diff-scout.ts</span>
+          <span class="muted-col mono">Wave 1 · 06:48:31Z</span>
+        </div>
+        <div class="rb-body">Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00057</div>
+        <details class="raw-toggle"><summary>Raw worker output</summary><pre>Tirion exited with code 1: 65,&quot;estimated_usd_micros&quot;:568,&quot;usd_origin&quot;:&quot;local_estimate&quot;,&quot;pricing&quot;:[{&quot;origin&quot;:&quot;models_dev_reference&quot;,&quot;estimate_only&quot;:false,&quot;accounting_unavailable&quot;:false}],&quot;service_tier&quot;:&quot;standard&quot;,&quot;service_tier_source&quot;:&quot;served&quot;}]}},&quot;provider&quot;:&quot;google&quot;,&quot;configured_model&quot;:&quot;gemini-3.5-fl</pre></details>
+      </div>
+<div class="rb-item">
+        <div class="rb-head">
+          <span class="pill pill-err">ROLLED BACK</span>
+          <span class="track-tag track-dedup">dedup</span>
+          <span class="mono">src/intake/concerns-loader.ts</span>
+          <span class="muted-col mono">Wave 1 · 06:53:01Z</span>
+        </div>
+        <div class="rb-body">Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00056</div>
+        <details class="raw-toggle"><summary>Raw worker output</summary><pre>Tirion exited with code 1: 24,&quot;estimated_usd_micros&quot;:557,&quot;usd_origin&quot;:&quot;local_estimate&quot;,&quot;pricing&quot;:[{&quot;origin&quot;:&quot;models_dev_reference&quot;,&quot;estimate_only&quot;:false,&quot;accounting_unavailable&quot;:false}],&quot;service_tier&quot;:&quot;standard&quot;,&quot;service_tier_source&quot;:&quot;served&quot;}]}},&quot;provider&quot;:&quot;google&quot;,&quot;configured_model&quot;:&quot;gemini-3.5-fl</pre></details>
+      </div>
+<div class="rb-item">
+        <div class="rb-head">
+          <span class="pill pill-err">ROLLED BACK</span>
+          <span class="track-tag track-sonar">sonar</span>
+          <span class="mono">src/memory/dawn-consolidator.ts</span>
+          <span class="muted-col mono">Wave 1 · 06:57:17Z</span>
+        </div>
+        <div class="rb-body">Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00053</div>
+        <details class="raw-toggle"><summary>Raw worker output</summary><pre>Tirion exited with code 1: 40,&quot;estimated_usd_micros&quot;:535,&quot;usd_origin&quot;:&quot;local_estimate&quot;,&quot;pricing&quot;:[{&quot;origin&quot;:&quot;models_dev_reference&quot;,&quot;estimate_only&quot;:false,&quot;accounting_unavailable&quot;:false}],&quot;service_tier&quot;:&quot;standard&quot;,&quot;service_tier_source&quot;:&quot;served&quot;}]}},&quot;provider&quot;:&quot;google&quot;,&quot;configured_model&quot;:&quot;gemini-3.5-fl</pre></details>
+      </div>
+<div class="rb-item">
+        <div class="rb-head">
+          <span class="pill pill-err">ROLLED BACK</span>
+          <span class="track-tag track-dedup">dedup</span>
+          <span class="mono">src/memory/memory-ledger.ts</span>
+          <span class="muted-col mono">Wave 1 · 07:02:25Z</span>
+        </div>
+        <div class="rb-body">Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00055</div>
+        <details class="raw-toggle"><summary>Raw worker output</summary><pre>Tirion exited with code 1: 06,&quot;estimated_usd_micros&quot;:553,&quot;usd_origin&quot;:&quot;local_estimate&quot;,&quot;pricing&quot;:[{&quot;origin&quot;:&quot;models_dev_reference&quot;,&quot;estimate_only&quot;:false,&quot;accounting_unavailable&quot;:false}],&quot;service_tier&quot;:&quot;standard&quot;,&quot;service_tier_source&quot;:&quot;served&quot;}]}},&quot;provider&quot;:&quot;google&quot;,&quot;configured_model&quot;:&quot;gemini-3.5-fl</pre></details>
+      </div>
+<div class="rb-item">
+        <div class="rb-head">
+          <span class="pill pill-err">ROLLED BACK</span>
+          <span class="track-tag track-boundary">boundary</span>
+          <span class="mono">src/tirion/headless-worker.ts</span>
+          <span class="muted-col mono">Wave 1 · 07:18:14Z</span>
+        </div>
+        <div class="rb-body">Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00057</div>
+        <details class="raw-toggle"><summary>Raw worker output</summary><pre>Tirion exited with code 1: 61,&quot;estimated_usd_micros&quot;:567,&quot;usd_origin&quot;:&quot;local_estimate&quot;,&quot;pricing&quot;:[{&quot;origin&quot;:&quot;models_dev_reference&quot;,&quot;estimate_only&quot;:false,&quot;accounting_unavailable&quot;:false}],&quot;service_tier&quot;:&quot;standard&quot;,&quot;service_tier_source&quot;:&quot;served&quot;}]}},&quot;provider&quot;:&quot;google&quot;,&quot;configured_model&quot;:&quot;gemini-3.5-fl</pre></details>
+      </div>
+  </section>
+  <section class="panel tab-pane" id="pane-dawn">
+    <div class="panel-header">
+      <h2>Dawn Consolidation &amp; Memory Frequency</h2>
+      <span class="muted-col mono">@future-agi/omega-memory</span>
+    </div>
+    <p class="panel-sub">Synthesized 79 persistent cross-file memory events via Omega SqliteVectorMemoryStore.</p><div class="dawn-list"><div class="dawn-row">
+        <div class="mono dawn-file">src/orchestrator/checkpoint-store.ts</div>
+        <div class="wave-track"><div class="seg seg-accent" style="width:100.0%"></div></div>
+        <div class="wave-num">6x</div>
+      </div>
+<div class="dawn-row">
+        <div class="mono dawn-file">src/orchestrator/night-shift-workflow.ts</div>
+        <div class="wave-track"><div class="seg seg-accent" style="width:100.0%"></div></div>
+        <div class="wave-num">6x</div>
+      </div>
+<div class="dawn-row">
+        <div class="mono dawn-file">src/orchestrator/worktree-pool.ts</div>
+        <div class="wave-track"><div class="seg seg-accent" style="width:100.0%"></div></div>
+        <div class="wave-num">6x</div>
+      </div>
+<div class="dawn-row">
+        <div class="mono dawn-file">src/tracks/track3-boundary.ts</div>
+        <div class="wave-track"><div class="seg seg-accent" style="width:100.0%"></div></div>
+        <div class="wave-num">6x</div>
+      </div>
+<div class="dawn-row">
+        <div class="mono dawn-file">src/types/schemas.ts</div>
+        <div class="wave-track"><div class="seg seg-accent" style="width:100.0%"></div></div>
+        <div class="wave-num">6x</div>
+      </div>
+<div class="dawn-row">
+        <div class="mono dawn-file">src/verify/anticheat-diff.ts</div>
+        <div class="wave-track"><div class="seg seg-accent" style="width:100.0%"></div></div>
+        <div class="wave-num">6x</div>
+      </div>
+<div class="dawn-row">
+        <div class="mono dawn-file">src/verify/four-lock-gate.ts</div>
+        <div class="wave-track"><div class="seg seg-accent" style="width:100.0%"></div></div>
+        <div class="wave-num">6x</div>
+      </div>
+<div class="dawn-row">
+        <div class="mono dawn-file">src/cli.ts</div>
+        <div class="wave-track"><div class="seg seg-accent" style="width:100.0%"></div></div>
+        <div class="wave-num">6x</div>
+      </div>
+<div class="dawn-row">
+        <div class="mono dawn-file">src/intake/concerns-loader.ts</div>
+        <div class="wave-track"><div class="seg seg-accent" style="width:100.0%"></div></div>
+        <div class="wave-num">6x</div>
+      </div>
+<div class="dawn-row">
+        <div class="mono dawn-file">src/memory/memory-ledger.ts</div>
+        <div class="wave-track"><div class="seg seg-accent" style="width:100.0%"></div></div>
+        <div class="wave-num">6x</div>
+      </div>
+<div class="dawn-row">
+        <div class="mono dawn-file">src/tracks/track2-dedup.ts</div>
+        <div class="wave-track"><div class="seg seg-accent" style="width:83.3%"></div></div>
+        <div class="wave-num">5x</div>
+      </div>
+<div class="dawn-row">
+        <div class="mono dawn-file">src/intake/git-diff-scout.ts</div>
+        <div class="wave-track"><div class="seg seg-accent" style="width:83.3%"></div></div>
+        <div class="wave-num">5x</div>
+      </div>
+<div class="dawn-row">
+        <div class="mono dawn-file">src/memory/dawn-consolidator.ts</div>
+        <div class="wave-track"><div class="seg seg-accent" style="width:83.3%"></div></div>
+        <div class="wave-num">5x</div>
+      </div>
+<div class="dawn-row">
+        <div class="mono dawn-file">src/tirion/headless-worker.ts</div>
+        <div class="wave-track"><div class="seg seg-accent" style="width:66.7%"></div></div>
+        <div class="wave-num">4x</div>
+      </div></div>
+  </section>
+  <section class="panel tab-pane" id="pane-log">
+    <div class="panel-header">
+      <h2>Recent Shift Log</h2>
+      <span class="muted-col mono">runs/night-shift.log (last 60 entries)</span>
+    </div>
+    <pre class="log-box">[2026-12-23T11:45:56.625Z] STARTING step: wave-6-item-item-2-src-intake-concerns-loader-ts
+[2026-12-23T11:46:51.235Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=73
+[2026-12-23T11:46:51.236Z] COMPLETED step: wave-6-item-item-2-src-intake-concerns-loader-ts
+[2026-12-23T11:49:51.262Z] STARTING step: wave-6-item-item-4-src-memory-dawn-consolidator-ts
+<span class="log-warn">[2026-12-23T11:50:29.248Z] RATE_LIMIT: Provider quota hit on src/memory/dawn-consolidator.ts. Running zero-token verification &amp; cooling down 900s.</span>
+[2026-12-23T12:05:29.547Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=74
+[2026-12-23T12:05:29.547Z] COMPLETED step: wave-6-item-item-4-src-memory-dawn-consolidator-ts
+[2026-12-23T12:08:29.583Z] STARTING step: wave-6-item-item-5-src-memory-memory-ledger-ts
+[2026-12-23T12:09:31.364Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=75
+[2026-12-23T12:09:31.364Z] COMPLETED step: wave-6-item-item-5-src-memory-memory-ledger-ts
+[2026-12-23T12:12:31.389Z] STARTING step: wave-6-item-item-6-src-orchestrator-checkpoint-store-ts
+[2026-12-23T12:13:02.282Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=76
+[2026-12-23T12:13:02.283Z] COMPLETED step: wave-6-item-item-6-src-orchestrator-checkpoint-store-ts
+[2026-12-23T12:16:02.300Z] STARTING step: wave-6-item-item-7-src-orchestrator-night-shift-workflow-ts
+[2026-12-23T12:16:37.673Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=77
+[2026-12-23T12:16:37.673Z] COMPLETED step: wave-6-item-item-7-src-orchestrator-night-shift-workflow-ts
+[2026-12-23T12:19:37.698Z] STARTING step: wave-6-item-item-8-src-orchestrator-worktree-pool-ts
+[2026-12-23T12:20:09.674Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=78
+[2026-12-23T12:20:09.674Z] COMPLETED step: wave-6-item-item-8-src-orchestrator-worktree-pool-ts
+[2026-12-23T12:23:09.696Z] STARTING step: wave-6-item-item-9-src-tirion-headless-worker-ts
+[2026-12-23T12:24:09.933Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=79
+[2026-12-23T12:24:09.933Z] COMPLETED step: wave-6-item-item-9-src-tirion-headless-worker-ts
+[2026-12-23T12:27:09.952Z] STARTING step: wave-6-item-item-10-src-tracks-track2-dedup-ts
+[2026-12-23T12:28:10.179Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=80
+[2026-12-23T12:28:10.180Z] COMPLETED step: wave-6-item-item-10-src-tracks-track2-dedup-ts
+[2026-12-23T12:31:10.202Z] STARTING step: wave-6-item-item-11-src-tracks-track3-boundary-ts
+[2026-12-23T12:32:23.411Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=81
+[2026-12-23T12:32:23.412Z] COMPLETED step: wave-6-item-item-11-src-tracks-track3-boundary-ts
+[2026-12-23T12:35:23.436Z] STARTING step: wave-6-item-item-12-src-types-schemas-ts
+[2026-12-23T12:35:52.348Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=82
+[2026-12-23T12:35:52.349Z] COMPLETED step: wave-6-item-item-12-src-types-schemas-ts
+[2026-12-23T12:38:52.372Z] STARTING step: wave-6-item-item-13-src-verify-anticheat-diff-ts
+[2026-12-23T12:39:25.506Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=83
+[2026-12-23T12:39:25.507Z] COMPLETED step: wave-6-item-item-13-src-verify-anticheat-diff-ts
+[2026-12-23T12:42:25.526Z] STARTING step: wave-6-item-item-14-src-verify-four-lock-gate-ts
+[2026-12-23T12:43:44.855Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=84
+[2026-12-23T12:43:44.855Z] COMPLETED step: wave-6-item-item-14-src-verify-four-lock-gate-ts
+<span class="log-ok">[2026-12-23T12:46:44.888Z] DAWN CONSOLIDATION COMPLETED FOR WAVE 6</span>
+[2026-12-23T12:46:44.896Z] MORNING REPORT GENERATED SUCCESSFULLY
+[2026-12-23T12:46:44.897Z] SOAK MODE: Starting wave 7
+[2026-12-23T12:46:44.897Z] WAVE 7 STARTING
+[2026-12-23T12:46:44.897Z] STARTING step: wave-7-item-item-1-src-cli-ts
+[2026-12-23T12:47:21.283Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=85
+[2026-12-23T12:47:21.283Z] COMPLETED step: wave-7-item-item-1-src-cli-ts
+[2026-12-23T12:50:21.306Z] STARTING step: wave-7-item-item-3-src-intake-git-diff-scout-ts
+[2026-12-23T12:51:14.390Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=86
+[2026-12-23T12:51:14.390Z] COMPLETED step: wave-7-item-item-3-src-intake-git-diff-scout-ts
+[2026-12-23T12:54:14.418Z] STARTING step: wave-7-item-item-2-src-intake-concerns-loader-ts
+[2026-12-23T12:54:54.496Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=87
+[2026-12-23T12:54:54.496Z] COMPLETED step: wave-7-item-item-2-src-intake-concerns-loader-ts
+[2026-12-23T12:57:54.516Z] STARTING step: wave-7-item-item-4-src-memory-dawn-consolidator-ts
+[2026-12-23T12:58:57.415Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=88
+[2026-12-23T12:58:57.415Z] COMPLETED step: wave-7-item-item-4-src-memory-dawn-consolidator-ts
+[2026-12-23T13:01:57.441Z] STARTING step: wave-7-item-item-5-src-memory-memory-ledger-ts
+[2026-12-23T13:03:08.555Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=89
+[2026-12-23T13:03:08.555Z] COMPLETED step: wave-7-item-item-5-src-memory-memory-ledger-ts
+[2026-12-23T13:03:08.569Z] DEADLINE REACHED: Wrapping up shift cleanly during wave 7
+<span class="log-ok">[2026-12-23T13:03:08.572Z] DAWN CONSOLIDATION COMPLETED FOR WAVE 7</span>
+[2026-12-23T13:03:08.584Z] MORNING REPORT GENERATED SUCCESSFULLY
+<span class="log-ok">[2026-12-23T13:03:08.597Z] NIGHT SHIFT FINISHED SUCCESSFULLY: runId=run-1797964167138</span></pre>
   </section>
 </div>
 <script>
-  const summaryText = "Good morning. Nocturne completed a 29h 58m autonomous night shift. 3 modules were hardened and verified through the 4-Lock Gate, with 0 honest rollbacks, 1 crash recoveries, and an estimated spend of $0.00.";
-  document.getElementById("audioBtn").addEventListener("click", () => {
-    if ("speechSynthesis" in window) {
+  const summaryText = "Good morning. Nocturne completed 6h 18m of active autonomous hardening across 7 waves. 79 module passes cleared the 4-Lock Trust Gate at a 94 percent pass rate, with 5 honest rollbacks, 5 graceful rate-limit cooldowns, and 1 cross-session crash recoveries.";
+  const audioBtn = document.getElementById("audioBtn");
+  let speaking = false;
+  audioBtn.addEventListener("click", () => {
+    if (!("speechSynthesis" in window)) return;
+    if (speaking) {
       window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(new SpeechSynthesisUtterance(summaryText));
+      speaking = false;
+      audioBtn.textContent = "Play 30s Audio Handover";
+      return;
     }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(summaryText);
+    utter.onend = () => { speaking = false; audioBtn.textContent = "Play 30s Audio Handover"; };
+    speaking = true;
+    audioBtn.textContent = "Stop Audio Handover";
+    window.speechSynthesis.speak(utter);
   });
-  document.querySelectorAll(".tab").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const filter = btn.getAttribute("data-filter");
-      document.querySelectorAll(".card").forEach((c) => {
-        c.style.display = filter === "all" || c.getAttribute("data-track") === filter ? "block" : "none";
-      });
+  document.querySelectorAll(".nav-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".nav-tab").forEach((t) => t.classList.remove("active"));
+      document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+      tab.classList.add("active");
+      const pane = document.getElementById(tab.getAttribute("data-pane"));
+      if (pane) pane.classList.add("active");
     });
+  });
+  let trackFilter = "all";
+  let statusFilter = "all";
+  const searchInput = document.getElementById("searchInput");
+  function applyFilters() {
+    const q = (searchInput.value || "").trim().toLowerCase();
+    let visible = 0;
+    document.querySelectorAll(".activity-row").forEach((row) => {
+      const matchTrack = trackFilter === "all" || row.getAttribute("data-track") === trackFilter;
+      const st = row.getAttribute("data-status");
+      const matchStatus =
+        statusFilter === "all" ||
+        st === statusFilter ||
+        (statusFilter === "verified_clean" && st === "hardened");
+      const matchQuery = !q || (row.getAttribute("data-search") || "").includes(q);
+      const show = matchTrack && matchStatus && matchQuery;
+      row.style.display = show ? "" : "none";
+      if (show) visible++;
+    });
+    document.getElementById("activityCount").textContent = String(visible);
+    document.getElementById("noMatches").style.display = visible === 0 ? "block" : "none";
+  }
+  document.querySelectorAll("[data-track-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-track-filter]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      trackFilter = btn.getAttribute("data-track-filter");
+      applyFilters();
+    });
+  });
+  document.querySelectorAll("[data-status-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-status-filter]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      statusFilter = btn.getAttribute("data-status-filter");
+      applyFilters();
+    });
+  });
+  searchInput.addEventListener("input", applyFilters);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && document.activeElement !== searchInput) {
+      e.preventDefault();
+      searchInput.focus();
+    }
   });
 </script>
 </body>

@@ -1,19 +1,128 @@
 # Nocturne Morning Shift Briefing
 
-- **Shift Duration:** 29h 58m
-- **Modules Hardened / Verified:** 3
-- **Mutants Killed:** 0
-- **Duplicates Extracted:** 0
-- **Honest Rollbacks:** 0
+- **Active Shift Duration:** 6h 18m (Total checkpoint span: 18h 33m)
+- **Waves Completed:** 7
+- **Modules Verified (4-Lock Gate):** 79 (94% pass rate)
+- **Honest Rollbacks:** 5
+- **Rate-Limit Cooldowns:** 5
 - **Crash Recoveries:** 1
-- **Rate-Limit Cooldowns:** 0
-- **Estimated Spend:** $0.00
+- **Estimated Spend:** $0.0028
 
 ## Hardening Activity
-- No work item outcomes recorded yet.
+- **[W1 | SONAR | RATE_LIMITED]** `src/cli.ts` — Provider rate-limited; entered graceful 180s cooldown.
+- **[W1 | SONAR | ROLLED_BACK]** `src/intake/git-diff-scout.ts` — Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00057
+- **[W1 | DEDUP | ROLLED_BACK]** `src/intake/concerns-loader.ts` — Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00056
+- **[W1 | SONAR | ROLLED_BACK]** `src/memory/dawn-consolidator.ts` — Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00053
+- **[W1 | DEDUP | ROLLED_BACK]** `src/memory/memory-ledger.ts` — Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00055
+- **[W1 | BOUNDARY | VERIFIED_CLEAN]** `src/orchestrator/checkpoint-store.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W1 | SONAR | VERIFIED_CLEAN]** `src/orchestrator/night-shift-workflow.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W1 | DEDUP | VERIFIED_CLEAN]** `src/orchestrator/worktree-pool.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W1 | BOUNDARY | ROLLED_BACK]** `src/tirion/headless-worker.ts` — Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00057
+- **[W1 | SONAR | VERIFIED_CLEAN]** `src/tracks/track2-dedup.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W1 | DEDUP | VERIFIED_CLEAN]** `src/tracks/track3-boundary.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W1 | BOUNDARY | VERIFIED_CLEAN]** `src/types/schemas.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W1 | SONAR | VERIFIED_CLEAN]** `src/verify/anticheat-diff.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W1 | DEDUP | VERIFIED_CLEAN]** `src/verify/four-lock-gate.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W2 | SONAR | VERIFIED_CLEAN]** `src/cli.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W2 | SONAR | VERIFIED_CLEAN]** `src/intake/git-diff-scout.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W2 | DEDUP | VERIFIED_CLEAN]** `src/intake/concerns-loader.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W2 | SONAR | VERIFIED_CLEAN]** `src/memory/dawn-consolidator.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W2 | DEDUP | VERIFIED_CLEAN]** `src/memory/memory-ledger.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W2 | BOUNDARY | VERIFIED_CLEAN]** `src/orchestrator/checkpoint-store.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W2 | SONAR | VERIFIED_CLEAN]** `src/orchestrator/night-shift-workflow.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W2 | DEDUP | VERIFIED_CLEAN]** `src/orchestrator/worktree-pool.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W2 | BOUNDARY | VERIFIED_CLEAN]** `src/tirion/headless-worker.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W2 | SONAR | VERIFIED_CLEAN]** `src/tracks/track2-dedup.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W2 | DEDUP | VERIFIED_CLEAN]** `src/tracks/track3-boundary.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W2 | BOUNDARY | VERIFIED_CLEAN]** `src/types/schemas.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W2 | SONAR | VERIFIED_CLEAN]** `src/verify/anticheat-diff.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W2 | DEDUP | VERIFIED_CLEAN]** `src/verify/four-lock-gate.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W3 | SONAR | VERIFIED_CLEAN]** `src/cli.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W3 | SONAR | VERIFIED_CLEAN]** `src/intake/git-diff-scout.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W3 | DEDUP | VERIFIED_CLEAN]** `src/intake/concerns-loader.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W3 | SONAR | VERIFIED_CLEAN]** `src/memory/dawn-consolidator.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W3 | DEDUP | VERIFIED_CLEAN]** `src/memory/memory-ledger.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W3 | BOUNDARY | VERIFIED_CLEAN]** `src/orchestrator/checkpoint-store.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W3 | SONAR | VERIFIED_CLEAN]** `src/orchestrator/night-shift-workflow.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W3 | DEDUP | VERIFIED_CLEAN]** `src/orchestrator/worktree-pool.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W3 | BOUNDARY | RATE_LIMITED]** `src/tirion/headless-worker.ts` — Provider rate-limited; entered graceful 360s cooldown.
+- **[W3 | SONAR | VERIFIED_CLEAN]** `src/tracks/track2-dedup.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W3 | DEDUP | VERIFIED_CLEAN]** `src/tracks/track3-boundary.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W3 | BOUNDARY | VERIFIED_CLEAN]** `src/types/schemas.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W3 | SONAR | VERIFIED_CLEAN]** `src/verify/anticheat-diff.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W3 | DEDUP | VERIFIED_CLEAN]** `src/verify/four-lock-gate.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W4 | SONAR | VERIFIED_CLEAN]** `src/cli.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W4 | SONAR | VERIFIED_CLEAN]** `src/intake/git-diff-scout.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W4 | DEDUP | VERIFIED_CLEAN]** `src/intake/concerns-loader.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W4 | SONAR | VERIFIED_CLEAN]** `src/memory/dawn-consolidator.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W4 | DEDUP | VERIFIED_CLEAN]** `src/memory/memory-ledger.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W4 | BOUNDARY | VERIFIED_CLEAN]** `src/orchestrator/checkpoint-store.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W4 | SONAR | VERIFIED_CLEAN]** `src/orchestrator/night-shift-workflow.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W4 | DEDUP | VERIFIED_CLEAN]** `src/orchestrator/worktree-pool.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W4 | BOUNDARY | VERIFIED_CLEAN]** `src/tirion/headless-worker.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W4 | SONAR | VERIFIED_CLEAN]** `src/tracks/track2-dedup.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W4 | DEDUP | VERIFIED_CLEAN]** `src/tracks/track3-boundary.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W4 | BOUNDARY | VERIFIED_CLEAN]** `src/types/schemas.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W4 | SONAR | VERIFIED_CLEAN]** `src/verify/anticheat-diff.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W4 | DEDUP | VERIFIED_CLEAN]** `src/verify/four-lock-gate.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W5 | SONAR | VERIFIED_CLEAN]** `src/cli.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W5 | SONAR | VERIFIED_CLEAN]** `src/intake/git-diff-scout.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W5 | DEDUP | VERIFIED_CLEAN]** `src/intake/concerns-loader.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W5 | SONAR | VERIFIED_CLEAN]** `src/memory/dawn-consolidator.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W5 | DEDUP | VERIFIED_CLEAN]** `src/memory/memory-ledger.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W5 | BOUNDARY | VERIFIED_CLEAN]** `src/orchestrator/checkpoint-store.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W5 | SONAR | VERIFIED_CLEAN]** `src/orchestrator/night-shift-workflow.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W5 | DEDUP | VERIFIED_CLEAN]** `src/orchestrator/worktree-pool.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W5 | BOUNDARY | VERIFIED_CLEAN]** `src/tirion/headless-worker.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W5 | SONAR | RATE_LIMITED]** `src/tracks/track2-dedup.ts` — Provider rate-limited; entered graceful 540s cooldown.
+- **[W5 | DEDUP | VERIFIED_CLEAN]** `src/tracks/track3-boundary.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W5 | BOUNDARY | VERIFIED_CLEAN]** `src/types/schemas.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W5 | SONAR | VERIFIED_CLEAN]** `src/verify/anticheat-diff.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W5 | DEDUP | VERIFIED_CLEAN]** `src/verify/four-lock-gate.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W6 | SONAR | VERIFIED_CLEAN]** `src/cli.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W6 | SONAR | RATE_LIMITED]** `src/intake/git-diff-scout.ts` — Provider rate-limited; entered graceful 720s cooldown.
+- **[W6 | DEDUP | VERIFIED_CLEAN]** `src/intake/concerns-loader.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W6 | SONAR | RATE_LIMITED]** `src/memory/dawn-consolidator.ts` — Provider rate-limited; entered graceful 900s cooldown.
+- **[W6 | DEDUP | VERIFIED_CLEAN]** `src/memory/memory-ledger.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W6 | BOUNDARY | VERIFIED_CLEAN]** `src/orchestrator/checkpoint-store.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W6 | SONAR | VERIFIED_CLEAN]** `src/orchestrator/night-shift-workflow.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W6 | DEDUP | VERIFIED_CLEAN]** `src/orchestrator/worktree-pool.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W6 | BOUNDARY | VERIFIED_CLEAN]** `src/tirion/headless-worker.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W6 | SONAR | VERIFIED_CLEAN]** `src/tracks/track2-dedup.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W6 | DEDUP | VERIFIED_CLEAN]** `src/tracks/track3-boundary.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W6 | BOUNDARY | VERIFIED_CLEAN]** `src/types/schemas.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W6 | SONAR | VERIFIED_CLEAN]** `src/verify/anticheat-diff.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W6 | DEDUP | VERIFIED_CLEAN]** `src/verify/four-lock-gate.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W7 | SONAR | VERIFIED_CLEAN]** `src/cli.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W7 | SONAR | VERIFIED_CLEAN]** `src/intake/git-diff-scout.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W7 | DEDUP | VERIFIED_CLEAN]** `src/intake/concerns-loader.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W7 | SONAR | VERIFIED_CLEAN]** `src/memory/dawn-consolidator.ts` — Verified clean through 4-Lock Gate (no edits required).
+- **[W7 | DEDUP | VERIFIED_CLEAN]** `src/memory/memory-ledger.ts` — Verified clean through 4-Lock Gate (no edits required).
 
 ## Honest Rollback Ledger
-- Zero rollbacks recorded.
+- `src/intake/git-diff-scout.ts` (sonar): Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00057
+- `src/intake/concerns-loader.ts` (dedup): Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00056
+- `src/memory/dawn-consolidator.ts` (sonar): Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00053
+- `src/memory/memory-ledger.ts` (dedup): Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00055
+- `src/tirion/headless-worker.ts` (boundary): Worker exited (code 1) — rolled back cleanly · model: gemini-3.5-fl · est. $0.00057
 
 ## Dawn Consolidation
-No systemic cross-file patterns recorded yet.
+# Dawn Consolidation Report
+Synthesized 79 cross-file shift events.
+
+## Key Patterns & Invariants
+- Tag 'hardening' appeared in 79 hardening events.
+- Tag 'src/orchestrator/checkpoint-store.ts' appeared in 6 hardening events.
+- Tag 'src/orchestrator/night-shift-workflow.ts' appeared in 6 hardening events.
+- Tag 'src/orchestrator/worktree-pool.ts' appeared in 6 hardening events.
+- Tag 'src/tracks/track2-dedup.ts' appeared in 5 hardening events.
+- Tag 'src/tracks/track3-boundary.ts' appeared in 6 hardening events.
+- Tag 'src/types/schemas.ts' appeared in 6 hardening events.
+- Tag 'src/verify/anticheat-diff.ts' appeared in 6 hardening events.
+- Tag 'src/verify/four-lock-gate.ts' appeared in 6 hardening events.
+- Tag 'src/cli.ts' appeared in 6 hardening events.
+- Tag 'src/intake/git-diff-scout.ts' appeared in 5 hardening events.
+- Tag 'src/intake/concerns-loader.ts' appeared in 6 hardening events.
+- Tag 'src/memory/dawn-consolidator.ts' appeared in 5 hardening events.
+- Tag 'src/memory/memory-ledger.ts' appeared in 6 hardening events.
+- Tag 'src/tirion/headless-worker.ts' appeared in 4 hardening events.
