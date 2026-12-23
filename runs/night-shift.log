@@ -1,20 +1,315 @@
-[2026-12-22T10:09:17.721Z] CHECKPOINT SAVE: runId=run-1797934157433, completedSteps=0
-[2026-12-22T10:09:17.722Z] NIGHT SHIFT STARTED: runId=run-1797934157433, items=3
-[2026-12-22T10:09:17.722Z] STARTING work item: item-1-src-index-ts (Hardening src/index.ts (track: sonar, churn: 1))
-[2026-12-22T10:09:17.723Z] CHECKPOINT SAVE: runId=run-1797934157433, completedSteps=0
-[2026-12-22T10:09:18.171Z] CHECKPOINT SAVE: runId=run-1797934157433, completedSteps=1
-[2026-12-22T10:09:18.171Z] COMPLETED work item: item-1-src-index-ts
-[2026-12-22T10:09:18.254Z] STARTING work item: item-2-src-cli-ts (Hardening src/cli.ts (track: dedup, churn: 1))
-[2026-12-22T10:09:18.256Z] CHECKPOINT SAVE: runId=run-1797934157433, completedSteps=1
-[2026-12-22T10:09:18.700Z] CHECKPOINT SAVE: runId=run-1797934157433, completedSteps=2
-[2026-12-22T10:09:18.700Z] COMPLETED work item: item-2-src-cli-ts
-[2026-12-22T10:09:18.769Z] STARTING work item: item-3-src-orchestrator-checkpoint-store-ts (Hardening src/orchestrator/checkpoint-store.ts (track: boundary, churn: 1))
-[2026-12-22T10:09:18.770Z] CHECKPOINT SAVE: runId=run-1797934157433, completedSteps=2
-[2026-12-22T10:09:19.176Z] CHECKPOINT SAVE: runId=run-1797934157433, completedSteps=3
-[2026-12-22T10:09:19.177Z] COMPLETED work item: item-3-src-orchestrator-checkpoint-store-ts
-[2026-12-22T10:09:19.248Z] NIGHT SHIFT FINISHED SUCCESSFULLY: runId=run-1797934157433
-[2026-12-22T10:09:33.147Z] NIGHT SHIFT RESUMED: runId=run-1797934157433, completedSteps=3
-[2026-12-22T10:09:33.148Z] SKIPPING completed work item: item-1-src-index-ts
-[2026-12-22T10:09:33.148Z] SKIPPING completed work item: item-2-src-cli-ts
-[2026-12-22T10:09:33.148Z] SKIPPING completed work item: item-3-src-orchestrator-checkpoint-store-ts
-[2026-12-22T10:09:33.148Z] NIGHT SHIFT FINISHED SUCCESSFULLY: runId=run-1797934157433
+[2026-12-22T18:29:30.187Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=0
+[2026-12-22T18:29:30.188Z] NIGHT SHIFT STARTED: runId=run-1797964167138, items=14, concerns=0
+[2026-12-22T18:29:30.189Z] WAVE 1 STARTING
+[2026-12-22T18:29:30.206Z] STARTING step: wave-1-item-item-1-src-cli-ts
+[2026-12-22T18:30:11.331Z] RATE_LIMIT: Provider quota hit on src/cli.ts. Running zero-token verification & cooling down 180s.
+[2026-12-22T18:32:30.631Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=1
+[2026-12-22T18:32:30.631Z] COMPLETED step: wave-1-item-item-1-src-cli-ts
+[2026-12-22T18:32:30.659Z] DEADLINE REACHED: Wrapping up shift cleanly during wave 1
+[2026-12-22T18:32:30.667Z] DAWN CONSOLIDATION COMPLETED FOR WAVE 1
+[2026-12-22T18:32:30.700Z] MORNING REPORT GENERATED SUCCESSFULLY
+[2026-12-22T18:32:30.732Z] NIGHT SHIFT FINISHED SUCCESSFULLY: runId=run-1797964167138
+[2026-12-23T06:47:45.664Z] NIGHT SHIFT RESUMED: runId=run-1797964167138, completedSteps=1
+[2026-12-23T06:47:45.676Z] WAVE 1 STARTING
+[2026-12-23T06:47:45.676Z] SKIPPING completed step: wave-1-item-item-1-src-cli-ts
+[2026-12-23T06:47:45.677Z] STARTING step: wave-1-item-item-3-src-intake-git-diff-scout-ts
+[2026-12-23T06:48:30.847Z] ROLLBACK: Step wave-1-item-item-3-src-intake-git-diff-scout-ts encountered error and was rolled back safely: Tirion exited with code 1: 65,"estimated_usd_micros":568,"usd_origin":"local_estimate","pricing":[{"origin":"models_dev_reference","estimate_only":false,"accounting_unavailable":false}],"service_tier":"standard","service_tier_source":"served"}]}},"provider":"google","configured_model":"gemini-3.5-flash-lite","memory_extraction_route":{"provider":"google","model":"gemini-3.1-flash-lite"},"model_steps":12,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":12,"no_subagents":true}}
+[2026-12-23T06:48:31.301Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=2
+[2026-12-23T06:48:31.302Z] COMPLETED step: wave-1-item-item-3-src-intake-git-diff-scout-ts
+[2026-12-23T06:51:31.335Z] STARTING step: wave-1-item-item-2-src-intake-concerns-loader-ts
+[2026-12-23T06:53:01.415Z] ROLLBACK: Step wave-1-item-item-2-src-intake-concerns-loader-ts encountered error and was rolled back safely: Tirion exited with code 1: 24,"estimated_usd_micros":557,"usd_origin":"local_estimate","pricing":[{"origin":"models_dev_reference","estimate_only":false,"accounting_unavailable":false}],"service_tier":"standard","service_tier_source":"served"}]}},"provider":"google","configured_model":"gemini-3.5-flash-lite","memory_extraction_route":{"provider":"google","model":"gemini-3.1-flash-lite"},"model_steps":12,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":12,"no_subagents":true}}
+[2026-12-23T06:53:01.813Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=3
+[2026-12-23T06:53:01.813Z] COMPLETED step: wave-1-item-item-2-src-intake-concerns-loader-ts
+[2026-12-23T06:56:01.852Z] STARTING step: wave-1-item-item-4-src-memory-dawn-consolidator-ts
+[2026-12-23T06:57:17.618Z] ROLLBACK: Step wave-1-item-item-4-src-memory-dawn-consolidator-ts encountered error and was rolled back safely: Tirion exited with code 1: 40,"estimated_usd_micros":535,"usd_origin":"local_estimate","pricing":[{"origin":"models_dev_reference","estimate_only":false,"accounting_unavailable":false}],"service_tier":"standard","service_tier_source":"served"}]}},"provider":"google","configured_model":"gemini-3.5-flash-lite","memory_extraction_route":{"provider":"google","model":"gemini-3.1-flash-lite"},"model_steps":12,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":12,"no_subagents":true}}
+[2026-12-23T06:57:17.916Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=4
+[2026-12-23T06:57:17.916Z] COMPLETED step: wave-1-item-item-4-src-memory-dawn-consolidator-ts
+[2026-12-23T07:00:17.935Z] STARTING step: wave-1-item-item-5-src-memory-memory-ledger-ts
+[2026-12-23T07:02:25.751Z] ROLLBACK: Step wave-1-item-item-5-src-memory-memory-ledger-ts encountered error and was rolled back safely: Tirion exited with code 1: 06,"estimated_usd_micros":553,"usd_origin":"local_estimate","pricing":[{"origin":"models_dev_reference","estimate_only":false,"accounting_unavailable":false}],"service_tier":"standard","service_tier_source":"served"}]}},"provider":"google","configured_model":"gemini-3.5-flash-lite","memory_extraction_route":{"provider":"google","model":"gemini-3.1-flash-lite"},"model_steps":12,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":12,"no_subagents":true}}
+[2026-12-23T07:02:26.017Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=5
+[2026-12-23T07:02:26.017Z] COMPLETED step: wave-1-item-item-5-src-memory-memory-ledger-ts
+[2026-12-23T07:05:26.035Z] STARTING step: wave-1-item-item-6-src-orchestrator-checkpoint-store-ts
+[2026-12-23T07:06:09.340Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=6
+[2026-12-23T07:06:09.340Z] COMPLETED step: wave-1-item-item-6-src-orchestrator-checkpoint-store-ts
+[2026-12-23T07:09:09.368Z] STARTING step: wave-1-item-item-7-src-orchestrator-night-shift-workflow-ts
+[2026-12-23T07:09:42.779Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=7
+[2026-12-23T07:09:42.779Z] COMPLETED step: wave-1-item-item-7-src-orchestrator-night-shift-workflow-ts
+[2026-12-23T07:12:42.806Z] STARTING step: wave-1-item-item-8-src-orchestrator-worktree-pool-ts
+[2026-12-23T07:13:39.747Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=8
+[2026-12-23T07:13:39.747Z] COMPLETED step: wave-1-item-item-8-src-orchestrator-worktree-pool-ts
+[2026-12-23T07:16:39.762Z] STARTING step: wave-1-item-item-9-src-tirion-headless-worker-ts
+[2026-12-23T07:18:14.819Z] ROLLBACK: Step wave-1-item-item-9-src-tirion-headless-worker-ts encountered error and was rolled back safely: Tirion exited with code 1: 61,"estimated_usd_micros":567,"usd_origin":"local_estimate","pricing":[{"origin":"models_dev_reference","estimate_only":false,"accounting_unavailable":false}],"service_tier":"standard","service_tier_source":"served"}]}},"provider":"google","configured_model":"gemini-3.5-flash-lite","memory_extraction_route":{"provider":"google","model":"gemini-3.1-flash-lite"},"model_steps":12,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":12,"no_subagents":true}}
+[2026-12-23T07:18:15.124Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=9
+[2026-12-23T07:18:15.124Z] COMPLETED step: wave-1-item-item-9-src-tirion-headless-worker-ts
+[2026-12-23T07:21:15.151Z] STARTING step: wave-1-item-item-10-src-tracks-track2-dedup-ts
+[2026-12-23T07:21:52.770Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=10
+[2026-12-23T07:21:52.771Z] COMPLETED step: wave-1-item-item-10-src-tracks-track2-dedup-ts
+[2026-12-23T07:24:52.798Z] STARTING step: wave-1-item-item-11-src-tracks-track3-boundary-ts
+[2026-12-23T07:25:39.107Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=11
+[2026-12-23T07:25:39.107Z] COMPLETED step: wave-1-item-item-11-src-tracks-track3-boundary-ts
+[2026-12-23T07:28:39.130Z] STARTING step: wave-1-item-item-12-src-types-schemas-ts
+[2026-12-23T07:29:23.010Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=12
+[2026-12-23T07:29:23.011Z] COMPLETED step: wave-1-item-item-12-src-types-schemas-ts
+[2026-12-23T07:32:23.037Z] STARTING step: wave-1-item-item-13-src-verify-anticheat-diff-ts
+[2026-12-23T07:33:21.667Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=13
+[2026-12-23T07:33:21.668Z] COMPLETED step: wave-1-item-item-13-src-verify-anticheat-diff-ts
+[2026-12-23T07:36:21.691Z] STARTING step: wave-1-item-item-14-src-verify-four-lock-gate-ts
+[2026-12-23T07:36:55.102Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=14
+[2026-12-23T07:36:55.103Z] COMPLETED step: wave-1-item-item-14-src-verify-four-lock-gate-ts
+[2026-12-23T07:39:55.131Z] DAWN CONSOLIDATION COMPLETED FOR WAVE 1
+[2026-12-23T07:39:55.145Z] MORNING REPORT GENERATED SUCCESSFULLY
+[2026-12-23T07:39:55.145Z] SOAK MODE: Starting wave 2
+[2026-12-23T07:39:55.145Z] WAVE 2 STARTING
+[2026-12-23T07:39:55.146Z] STARTING step: wave-2-item-item-1-src-cli-ts
+[2026-12-23T07:40:26.236Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=15
+[2026-12-23T07:40:26.237Z] COMPLETED step: wave-2-item-item-1-src-cli-ts
+[2026-12-23T07:43:26.269Z] STARTING step: wave-2-item-item-3-src-intake-git-diff-scout-ts
+[2026-12-23T07:44:36.165Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=16
+[2026-12-23T07:44:36.165Z] COMPLETED step: wave-2-item-item-3-src-intake-git-diff-scout-ts
+[2026-12-23T07:47:36.197Z] STARTING step: wave-2-item-item-2-src-intake-concerns-loader-ts
+[2026-12-23T07:48:59.399Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=17
+[2026-12-23T07:48:59.399Z] COMPLETED step: wave-2-item-item-2-src-intake-concerns-loader-ts
+[2026-12-23T07:51:59.423Z] STARTING step: wave-2-item-item-4-src-memory-dawn-consolidator-ts
+[2026-12-23T07:52:34.012Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=18
+[2026-12-23T07:52:34.013Z] COMPLETED step: wave-2-item-item-4-src-memory-dawn-consolidator-ts
+[2026-12-23T07:55:34.040Z] STARTING step: wave-2-item-item-5-src-memory-memory-ledger-ts
+[2026-12-23T07:56:57.868Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=19
+[2026-12-23T07:56:57.868Z] COMPLETED step: wave-2-item-item-5-src-memory-memory-ledger-ts
+[2026-12-23T07:59:57.896Z] STARTING step: wave-2-item-item-6-src-orchestrator-checkpoint-store-ts
+[2026-12-23T08:01:06.334Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=20
+[2026-12-23T08:01:06.335Z] COMPLETED step: wave-2-item-item-6-src-orchestrator-checkpoint-store-ts
+[2026-12-23T08:04:06.365Z] STARTING step: wave-2-item-item-7-src-orchestrator-night-shift-workflow-ts
+[2026-12-23T08:05:08.203Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=21
+[2026-12-23T08:05:08.204Z] COMPLETED step: wave-2-item-item-7-src-orchestrator-night-shift-workflow-ts
+[2026-12-23T08:08:08.225Z] STARTING step: wave-2-item-item-8-src-orchestrator-worktree-pool-ts
+[2026-12-23T08:08:49.050Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=22
+[2026-12-23T08:08:49.050Z] COMPLETED step: wave-2-item-item-8-src-orchestrator-worktree-pool-ts
+[2026-12-23T08:11:49.082Z] STARTING step: wave-2-item-item-9-src-tirion-headless-worker-ts
+[2026-12-23T08:12:58.384Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=23
+[2026-12-23T08:12:58.385Z] COMPLETED step: wave-2-item-item-9-src-tirion-headless-worker-ts
+[2026-12-23T08:15:58.415Z] STARTING step: wave-2-item-item-10-src-tracks-track2-dedup-ts
+[2026-12-23T08:16:46.085Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=24
+[2026-12-23T08:16:46.085Z] COMPLETED step: wave-2-item-item-10-src-tracks-track2-dedup-ts
+[2026-12-23T08:19:46.106Z] STARTING step: wave-2-item-item-11-src-tracks-track3-boundary-ts
+[2026-12-23T08:20:25.845Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=25
+[2026-12-23T08:20:25.845Z] COMPLETED step: wave-2-item-item-11-src-tracks-track3-boundary-ts
+[2026-12-23T08:23:25.874Z] STARTING step: wave-2-item-item-12-src-types-schemas-ts
+[2026-12-23T08:23:56.888Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=26
+[2026-12-23T08:23:56.889Z] COMPLETED step: wave-2-item-item-12-src-types-schemas-ts
+[2026-12-23T08:26:56.908Z] STARTING step: wave-2-item-item-13-src-verify-anticheat-diff-ts
+[2026-12-23T08:27:42.687Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=27
+[2026-12-23T08:27:42.687Z] COMPLETED step: wave-2-item-item-13-src-verify-anticheat-diff-ts
+[2026-12-23T08:30:42.706Z] STARTING step: wave-2-item-item-14-src-verify-four-lock-gate-ts
+[2026-12-23T08:31:17.239Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=28
+[2026-12-23T08:31:17.239Z] COMPLETED step: wave-2-item-item-14-src-verify-four-lock-gate-ts
+[2026-12-23T08:34:17.274Z] DAWN CONSOLIDATION COMPLETED FOR WAVE 2
+[2026-12-23T08:34:17.286Z] MORNING REPORT GENERATED SUCCESSFULLY
+[2026-12-23T08:34:17.286Z] SOAK MODE: Starting wave 3
+[2026-12-23T08:34:17.286Z] WAVE 3 STARTING
+[2026-12-23T08:34:17.287Z] STARTING step: wave-3-item-item-1-src-cli-ts
+[2026-12-23T08:35:00.037Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=29
+[2026-12-23T08:35:00.038Z] COMPLETED step: wave-3-item-item-1-src-cli-ts
+[2026-12-23T08:38:00.066Z] STARTING step: wave-3-item-item-3-src-intake-git-diff-scout-ts
+[2026-12-23T08:38:40.555Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=30
+[2026-12-23T08:38:40.556Z] COMPLETED step: wave-3-item-item-3-src-intake-git-diff-scout-ts
+[2026-12-23T08:41:40.574Z] STARTING step: wave-3-item-item-2-src-intake-concerns-loader-ts
+[2026-12-23T08:42:13.394Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=31
+[2026-12-23T08:42:13.395Z] COMPLETED step: wave-3-item-item-2-src-intake-concerns-loader-ts
+[2026-12-23T08:45:13.417Z] STARTING step: wave-3-item-item-4-src-memory-dawn-consolidator-ts
+[2026-12-23T08:45:48.875Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=32
+[2026-12-23T08:45:48.875Z] COMPLETED step: wave-3-item-item-4-src-memory-dawn-consolidator-ts
+[2026-12-23T08:48:48.908Z] STARTING step: wave-3-item-item-5-src-memory-memory-ledger-ts
+[2026-12-23T08:49:55.850Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=33
+[2026-12-23T08:49:55.851Z] COMPLETED step: wave-3-item-item-5-src-memory-memory-ledger-ts
+[2026-12-23T08:52:55.875Z] STARTING step: wave-3-item-item-6-src-orchestrator-checkpoint-store-ts
+[2026-12-23T08:53:54.517Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=34
+[2026-12-23T08:53:54.518Z] COMPLETED step: wave-3-item-item-6-src-orchestrator-checkpoint-store-ts
+[2026-12-23T08:56:54.544Z] STARTING step: wave-3-item-item-7-src-orchestrator-night-shift-workflow-ts
+[2026-12-23T08:57:31.830Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=35
+[2026-12-23T08:57:31.831Z] COMPLETED step: wave-3-item-item-7-src-orchestrator-night-shift-workflow-ts
+[2026-12-23T09:00:31.847Z] STARTING step: wave-3-item-item-8-src-orchestrator-worktree-pool-ts
+[2026-12-23T09:01:15.877Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=36
+[2026-12-23T09:01:15.877Z] COMPLETED step: wave-3-item-item-8-src-orchestrator-worktree-pool-ts
+[2026-12-23T09:04:15.897Z] STARTING step: wave-3-item-item-9-src-tirion-headless-worker-ts
+[2026-12-23T09:05:28.994Z] RATE_LIMIT: Provider quota hit on src/tirion/headless-worker.ts. Running zero-token verification & cooling down 360s.
+[2026-12-23T09:11:29.295Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=37
+[2026-12-23T09:11:29.296Z] COMPLETED step: wave-3-item-item-9-src-tirion-headless-worker-ts
+[2026-12-23T09:14:29.335Z] STARTING step: wave-3-item-item-10-src-tracks-track2-dedup-ts
+[2026-12-23T09:15:03.862Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=38
+[2026-12-23T09:15:03.862Z] COMPLETED step: wave-3-item-item-10-src-tracks-track2-dedup-ts
+[2026-12-23T09:18:03.896Z] STARTING step: wave-3-item-item-11-src-tracks-track3-boundary-ts
+[2026-12-23T09:18:45.032Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=39
+[2026-12-23T09:18:45.033Z] COMPLETED step: wave-3-item-item-11-src-tracks-track3-boundary-ts
+[2026-12-23T09:21:45.054Z] STARTING step: wave-3-item-item-12-src-types-schemas-ts
+[2026-12-23T09:22:37.451Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=40
+[2026-12-23T09:22:37.451Z] COMPLETED step: wave-3-item-item-12-src-types-schemas-ts
+[2026-12-23T09:25:37.479Z] STARTING step: wave-3-item-item-13-src-verify-anticheat-diff-ts
+[2026-12-23T09:26:11.359Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=41
+[2026-12-23T09:26:11.360Z] COMPLETED step: wave-3-item-item-13-src-verify-anticheat-diff-ts
+[2026-12-23T09:29:11.379Z] STARTING step: wave-3-item-item-14-src-verify-four-lock-gate-ts
+[2026-12-23T09:29:52.088Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=42
+[2026-12-23T09:29:52.089Z] COMPLETED step: wave-3-item-item-14-src-verify-four-lock-gate-ts
+[2026-12-23T09:32:52.109Z] DAWN CONSOLIDATION COMPLETED FOR WAVE 3
+[2026-12-23T09:32:52.120Z] MORNING REPORT GENERATED SUCCESSFULLY
+[2026-12-23T09:32:52.121Z] SOAK MODE: Starting wave 4
+[2026-12-23T09:32:52.121Z] WAVE 4 STARTING
+[2026-12-23T09:32:52.121Z] STARTING step: wave-4-item-item-1-src-cli-ts
+[2026-12-23T09:33:50.417Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=43
+[2026-12-23T09:33:50.417Z] COMPLETED step: wave-4-item-item-1-src-cli-ts
+[2026-12-23T09:36:50.435Z] STARTING step: wave-4-item-item-3-src-intake-git-diff-scout-ts
+[2026-12-23T09:37:48.242Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=44
+[2026-12-23T09:37:48.242Z] COMPLETED step: wave-4-item-item-3-src-intake-git-diff-scout-ts
+[2026-12-23T09:40:48.264Z] STARTING step: wave-4-item-item-2-src-intake-concerns-loader-ts
+[2026-12-23T09:41:19.443Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=45
+[2026-12-23T09:41:19.444Z] COMPLETED step: wave-4-item-item-2-src-intake-concerns-loader-ts
+[2026-12-23T09:44:19.464Z] STARTING step: wave-4-item-item-4-src-memory-dawn-consolidator-ts
+[2026-12-23T09:45:08.055Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=46
+[2026-12-23T09:45:08.056Z] COMPLETED step: wave-4-item-item-4-src-memory-dawn-consolidator-ts
+[2026-12-23T09:48:08.079Z] STARTING step: wave-4-item-item-5-src-memory-memory-ledger-ts
+[2026-12-23T09:48:39.127Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=47
+[2026-12-23T09:48:39.127Z] COMPLETED step: wave-4-item-item-5-src-memory-memory-ledger-ts
+[2026-12-23T09:51:39.149Z] STARTING step: wave-4-item-item-6-src-orchestrator-checkpoint-store-ts
+[2026-12-23T09:52:21.892Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=48
+[2026-12-23T09:52:21.892Z] COMPLETED step: wave-4-item-item-6-src-orchestrator-checkpoint-store-ts
+[2026-12-23T09:55:21.911Z] STARTING step: wave-4-item-item-7-src-orchestrator-night-shift-workflow-ts
+[2026-12-23T09:55:53.042Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=49
+[2026-12-23T09:55:53.042Z] COMPLETED step: wave-4-item-item-7-src-orchestrator-night-shift-workflow-ts
+[2026-12-23T09:58:53.068Z] STARTING step: wave-4-item-item-8-src-orchestrator-worktree-pool-ts
+[2026-12-23T09:59:33.039Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=50
+[2026-12-23T09:59:33.039Z] COMPLETED step: wave-4-item-item-8-src-orchestrator-worktree-pool-ts
+[2026-12-23T10:02:33.062Z] STARTING step: wave-4-item-item-9-src-tirion-headless-worker-ts
+[2026-12-23T10:03:06.196Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=51
+[2026-12-23T10:03:06.196Z] COMPLETED step: wave-4-item-item-9-src-tirion-headless-worker-ts
+[2026-12-23T10:06:06.230Z] STARTING step: wave-4-item-item-10-src-tracks-track2-dedup-ts
+[2026-12-23T10:06:51.883Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=52
+[2026-12-23T10:06:51.883Z] COMPLETED step: wave-4-item-item-10-src-tracks-track2-dedup-ts
+[2026-12-23T10:09:51.904Z] STARTING step: wave-4-item-item-11-src-tracks-track3-boundary-ts
+[2026-12-23T10:10:47.853Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=53
+[2026-12-23T10:10:47.853Z] COMPLETED step: wave-4-item-item-11-src-tracks-track3-boundary-ts
+[2026-12-23T10:13:47.876Z] STARTING step: wave-4-item-item-12-src-types-schemas-ts
+[2026-12-23T10:14:22.522Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=54
+[2026-12-23T10:14:22.522Z] COMPLETED step: wave-4-item-item-12-src-types-schemas-ts
+[2026-12-23T10:17:22.547Z] STARTING step: wave-4-item-item-13-src-verify-anticheat-diff-ts
+[2026-12-23T10:18:01.105Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=55
+[2026-12-23T10:18:01.105Z] COMPLETED step: wave-4-item-item-13-src-verify-anticheat-diff-ts
+[2026-12-23T10:21:01.131Z] STARTING step: wave-4-item-item-14-src-verify-four-lock-gate-ts
+[2026-12-23T10:21:38.058Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=56
+[2026-12-23T10:21:38.058Z] COMPLETED step: wave-4-item-item-14-src-verify-four-lock-gate-ts
+[2026-12-23T10:24:38.087Z] DAWN CONSOLIDATION COMPLETED FOR WAVE 4
+[2026-12-23T10:24:38.096Z] MORNING REPORT GENERATED SUCCESSFULLY
+[2026-12-23T10:24:38.096Z] SOAK MODE: Starting wave 5
+[2026-12-23T10:24:38.096Z] WAVE 5 STARTING
+[2026-12-23T10:24:38.097Z] STARTING step: wave-5-item-item-1-src-cli-ts
+[2026-12-23T10:25:11.798Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=57
+[2026-12-23T10:25:11.799Z] COMPLETED step: wave-5-item-item-1-src-cli-ts
+[2026-12-23T10:28:11.827Z] STARTING step: wave-5-item-item-3-src-intake-git-diff-scout-ts
+[2026-12-23T10:29:23.975Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=58
+[2026-12-23T10:29:23.976Z] COMPLETED step: wave-5-item-item-3-src-intake-git-diff-scout-ts
+[2026-12-23T10:32:24.004Z] STARTING step: wave-5-item-item-2-src-intake-concerns-loader-ts
+[2026-12-23T10:32:54.698Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=59
+[2026-12-23T10:32:54.698Z] COMPLETED step: wave-5-item-item-2-src-intake-concerns-loader-ts
+[2026-12-23T10:35:54.723Z] STARTING step: wave-5-item-item-4-src-memory-dawn-consolidator-ts
+[2026-12-23T10:36:54.174Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=60
+[2026-12-23T10:36:54.174Z] COMPLETED step: wave-5-item-item-4-src-memory-dawn-consolidator-ts
+[2026-12-23T10:39:54.194Z] STARTING step: wave-5-item-item-5-src-memory-memory-ledger-ts
+[2026-12-23T10:40:30.272Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=61
+[2026-12-23T10:40:30.272Z] COMPLETED step: wave-5-item-item-5-src-memory-memory-ledger-ts
+[2026-12-23T10:43:30.296Z] STARTING step: wave-5-item-item-6-src-orchestrator-checkpoint-store-ts
+[2026-12-23T10:44:04.931Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=62
+[2026-12-23T10:44:04.931Z] COMPLETED step: wave-5-item-item-6-src-orchestrator-checkpoint-store-ts
+[2026-12-23T10:47:04.951Z] STARTING step: wave-5-item-item-7-src-orchestrator-night-shift-workflow-ts
+[2026-12-23T10:47:35.645Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=63
+[2026-12-23T10:47:35.645Z] COMPLETED step: wave-5-item-item-7-src-orchestrator-night-shift-workflow-ts
+[2026-12-23T10:50:35.663Z] STARTING step: wave-5-item-item-8-src-orchestrator-worktree-pool-ts
+[2026-12-23T10:51:07.988Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=64
+[2026-12-23T10:51:07.989Z] COMPLETED step: wave-5-item-item-8-src-orchestrator-worktree-pool-ts
+[2026-12-23T10:54:08.014Z] STARTING step: wave-5-item-item-9-src-tirion-headless-worker-ts
+[2026-12-23T10:55:08.240Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=65
+[2026-12-23T10:55:08.241Z] COMPLETED step: wave-5-item-item-9-src-tirion-headless-worker-ts
+[2026-12-23T10:58:08.267Z] STARTING step: wave-5-item-item-10-src-tracks-track2-dedup-ts
+[2026-12-23T10:58:50.618Z] RATE_LIMIT: Provider quota hit on src/tracks/track2-dedup.ts. Running zero-token verification & cooling down 540s.
+[2026-12-23T11:07:50.929Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=66
+[2026-12-23T11:07:50.929Z] COMPLETED step: wave-5-item-item-10-src-tracks-track2-dedup-ts
+[2026-12-23T11:10:50.955Z] STARTING step: wave-5-item-item-11-src-tracks-track3-boundary-ts
+[2026-12-23T11:11:31.810Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=67
+[2026-12-23T11:11:31.811Z] COMPLETED step: wave-5-item-item-11-src-tracks-track3-boundary-ts
+[2026-12-23T11:14:31.828Z] STARTING step: wave-5-item-item-12-src-types-schemas-ts
+[2026-12-23T11:15:17.244Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=68
+[2026-12-23T11:15:17.244Z] COMPLETED step: wave-5-item-item-12-src-types-schemas-ts
+[2026-12-23T11:18:17.272Z] STARTING step: wave-5-item-item-13-src-verify-anticheat-diff-ts
+[2026-12-23T11:18:51.326Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=69
+[2026-12-23T11:18:51.326Z] COMPLETED step: wave-5-item-item-13-src-verify-anticheat-diff-ts
+[2026-12-23T11:21:51.346Z] STARTING step: wave-5-item-item-14-src-verify-four-lock-gate-ts
+[2026-12-23T11:22:27.700Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=70
+[2026-12-23T11:22:27.700Z] COMPLETED step: wave-5-item-item-14-src-verify-four-lock-gate-ts
+[2026-12-23T11:25:27.732Z] DAWN CONSOLIDATION COMPLETED FOR WAVE 5
+[2026-12-23T11:25:27.744Z] MORNING REPORT GENERATED SUCCESSFULLY
+[2026-12-23T11:25:27.744Z] SOAK MODE: Starting wave 6
+[2026-12-23T11:25:27.744Z] WAVE 6 STARTING
+[2026-12-23T11:25:27.745Z] STARTING step: wave-6-item-item-1-src-cli-ts
+[2026-12-23T11:26:28.473Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=71
+[2026-12-23T11:26:28.473Z] COMPLETED step: wave-6-item-item-1-src-cli-ts
+[2026-12-23T11:29:28.503Z] STARTING step: wave-6-item-item-3-src-intake-git-diff-scout-ts
+[2026-12-23T11:30:56.279Z] RATE_LIMIT: Provider quota hit on src/intake/git-diff-scout.ts. Running zero-token verification & cooling down 720s.
+[2026-12-23T11:42:56.595Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=72
+[2026-12-23T11:42:56.596Z] COMPLETED step: wave-6-item-item-3-src-intake-git-diff-scout-ts
+[2026-12-23T11:45:56.625Z] STARTING step: wave-6-item-item-2-src-intake-concerns-loader-ts
+[2026-12-23T11:46:51.235Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=73
+[2026-12-23T11:46:51.236Z] COMPLETED step: wave-6-item-item-2-src-intake-concerns-loader-ts
+[2026-12-23T11:49:51.262Z] STARTING step: wave-6-item-item-4-src-memory-dawn-consolidator-ts
+[2026-12-23T11:50:29.248Z] RATE_LIMIT: Provider quota hit on src/memory/dawn-consolidator.ts. Running zero-token verification & cooling down 900s.
+[2026-12-23T12:05:29.547Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=74
+[2026-12-23T12:05:29.547Z] COMPLETED step: wave-6-item-item-4-src-memory-dawn-consolidator-ts
+[2026-12-23T12:08:29.583Z] STARTING step: wave-6-item-item-5-src-memory-memory-ledger-ts
+[2026-12-23T12:09:31.364Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=75
+[2026-12-23T12:09:31.364Z] COMPLETED step: wave-6-item-item-5-src-memory-memory-ledger-ts
+[2026-12-23T12:12:31.389Z] STARTING step: wave-6-item-item-6-src-orchestrator-checkpoint-store-ts
+[2026-12-23T12:13:02.282Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=76
+[2026-12-23T12:13:02.283Z] COMPLETED step: wave-6-item-item-6-src-orchestrator-checkpoint-store-ts
+[2026-12-23T12:16:02.300Z] STARTING step: wave-6-item-item-7-src-orchestrator-night-shift-workflow-ts
+[2026-12-23T12:16:37.673Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=77
+[2026-12-23T12:16:37.673Z] COMPLETED step: wave-6-item-item-7-src-orchestrator-night-shift-workflow-ts
+[2026-12-23T12:19:37.698Z] STARTING step: wave-6-item-item-8-src-orchestrator-worktree-pool-ts
+[2026-12-23T12:20:09.674Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=78
+[2026-12-23T12:20:09.674Z] COMPLETED step: wave-6-item-item-8-src-orchestrator-worktree-pool-ts
+[2026-12-23T12:23:09.696Z] STARTING step: wave-6-item-item-9-src-tirion-headless-worker-ts
+[2026-12-23T12:24:09.933Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=79
+[2026-12-23T12:24:09.933Z] COMPLETED step: wave-6-item-item-9-src-tirion-headless-worker-ts
+[2026-12-23T12:27:09.952Z] STARTING step: wave-6-item-item-10-src-tracks-track2-dedup-ts
+[2026-12-23T12:28:10.179Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=80
+[2026-12-23T12:28:10.180Z] COMPLETED step: wave-6-item-item-10-src-tracks-track2-dedup-ts
+[2026-12-23T12:31:10.202Z] STARTING step: wave-6-item-item-11-src-tracks-track3-boundary-ts
+[2026-12-23T12:32:23.411Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=81
+[2026-12-23T12:32:23.412Z] COMPLETED step: wave-6-item-item-11-src-tracks-track3-boundary-ts
+[2026-12-23T12:35:23.436Z] STARTING step: wave-6-item-item-12-src-types-schemas-ts
+[2026-12-23T12:35:52.348Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=82
+[2026-12-23T12:35:52.349Z] COMPLETED step: wave-6-item-item-12-src-types-schemas-ts
+[2026-12-23T12:38:52.372Z] STARTING step: wave-6-item-item-13-src-verify-anticheat-diff-ts
+[2026-12-23T12:39:25.506Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=83
+[2026-12-23T12:39:25.507Z] COMPLETED step: wave-6-item-item-13-src-verify-anticheat-diff-ts
+[2026-12-23T12:42:25.526Z] STARTING step: wave-6-item-item-14-src-verify-four-lock-gate-ts
+[2026-12-23T12:43:44.855Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=84
+[2026-12-23T12:43:44.855Z] COMPLETED step: wave-6-item-item-14-src-verify-four-lock-gate-ts
+[2026-12-23T12:46:44.888Z] DAWN CONSOLIDATION COMPLETED FOR WAVE 6
+[2026-12-23T12:46:44.896Z] MORNING REPORT GENERATED SUCCESSFULLY
+[2026-12-23T12:46:44.897Z] SOAK MODE: Starting wave 7
+[2026-12-23T12:46:44.897Z] WAVE 7 STARTING
+[2026-12-23T12:46:44.897Z] STARTING step: wave-7-item-item-1-src-cli-ts
+[2026-12-23T12:47:21.283Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=85
+[2026-12-23T12:47:21.283Z] COMPLETED step: wave-7-item-item-1-src-cli-ts
+[2026-12-23T12:50:21.306Z] STARTING step: wave-7-item-item-3-src-intake-git-diff-scout-ts
+[2026-12-23T12:51:14.390Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=86
+[2026-12-23T12:51:14.390Z] COMPLETED step: wave-7-item-item-3-src-intake-git-diff-scout-ts
+[2026-12-23T12:54:14.418Z] STARTING step: wave-7-item-item-2-src-intake-concerns-loader-ts
+[2026-12-23T12:54:54.496Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=87
+[2026-12-23T12:54:54.496Z] COMPLETED step: wave-7-item-item-2-src-intake-concerns-loader-ts
+[2026-12-23T12:57:54.516Z] STARTING step: wave-7-item-item-4-src-memory-dawn-consolidator-ts
+[2026-12-23T12:58:57.415Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=88
+[2026-12-23T12:58:57.415Z] COMPLETED step: wave-7-item-item-4-src-memory-dawn-consolidator-ts
+[2026-12-23T13:01:57.441Z] STARTING step: wave-7-item-item-5-src-memory-memory-ledger-ts
+[2026-12-23T13:03:08.555Z] CHECKPOINT SAVE: runId=run-1797964167138, completedSteps=89
+[2026-12-23T13:03:08.555Z] COMPLETED step: wave-7-item-item-5-src-memory-memory-ledger-ts
+[2026-12-23T13:03:08.569Z] DEADLINE REACHED: Wrapping up shift cleanly during wave 7
+[2026-12-23T13:03:08.572Z] DAWN CONSOLIDATION COMPLETED FOR WAVE 7
+[2026-12-23T13:03:08.584Z] MORNING REPORT GENERATED SUCCESSFULLY
+[2026-12-23T13:03:08.597Z] NIGHT SHIFT FINISHED SUCCESSFULLY: runId=run-1797964167138

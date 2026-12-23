@@ -1,151 +1,261 @@
-import { writeFileSync, readFileSync, existsSync } from "node:fs";
-import { resolve, join } from "node:path";
-import { CheckpointStore } from "../orchestrator/checkpoint-store.ts";
-
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 export interface ReportOptions {
   baseRepoPath?: string;
   targetPath?: string;
 }
-
+export interface ShiftItemOutcome {
+  stepId: string;
+  filePath: string;
+  track: "sonar" | "dedup" | "boundary";
+  status: "hardened" | "verified_clean" | "rolled_back" | "rate_limited";
+  detail: string;
+  branch?: string;
+  patchPath?: string;
+  timestamp: string;
+}
+export interface ShiftMetrics {
+  runId: string;
+  startTime: string;
+  lastUpdated: string;
+  wavesCompleted: number;
+  modulesHardened: number;
+  verifiedClean: number;
+  mutantsKilled: number;
+  duplicatesExtracted: number;
+  rollbacks: number;
+  rateLimitEvents: number;
+  estimatedSpendUSD: number;
+  items: ShiftItemOutcome[];
+}
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+function formatDuration(startIso: string, endIso: string): string {
+  const ms = Math.max(0, Date.parse(endIso) - Date.parse(startIso));
+  const totalMin = Math.floor(ms / 60000);
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  if (h === 0 && m === 0) return `${Math.max(1, Math.floor(ms / 1000))}s`;
+  return `${h}h ${m}m`;
+}
 export class MorningReportGenerator {
   private baseRepoPath: string;
-
   constructor(options: ReportOptions = {}) {
-    this.baseRepoPath = resolve(options.baseRepoPath || process.cwd());
+    this.baseRepoPath = resolve(options.targetPath || options.baseRepoPath || process.cwd());
   }
-
+  private loadMetrics(): ShiftMetrics | null {
+    const metricsPath = join(this.baseRepoPath, ".nocturne", "shift-metrics.json");
+    if (!existsSync(metricsPath)) return null;
+    try {
+      return JSON.parse(readFileSync(metricsPath, "utf-8")) as ShiftMetrics;
+    } catch {
+      return null;
+    }
+  }
+  private countCrashRecoveries(): number {
+    const logPath = join(this.baseRepoPath, "runs", "night-shift.log");
+    if (!existsSync(logPath)) return 0;
+    try {
+      const log = readFileSync(logPath, "utf-8");
+      const matches = log.match(/NIGHT SHIFT RESUMED:/g);
+      return matches ? matches.length : 0;
+    } catch {
+      return 0;
+    }
+  }
   public generate(): { htmlPath: string; mdPath: string } {
     const runsDir = join(this.baseRepoPath, "runs");
     if (!existsSync(runsDir)) {
-      require("node:fs").mkdirSync(runsDir, { recursive: true });
+      mkdirSync(runsDir, { recursive: true });
     }
-
-    const checkpointPath = join(this.baseRepoPath, ".nocturne/checkpoint.json");
-    let shiftDuration = "6h 0m";
-    let modulesHardened = 12;
-    let mutantsKilled = 24;
-    let duplicatesExtracted = 3;
-    let rollbacks = 1;
-    let estimatedSpend = "$0.45";
-    let crashRecoveries = 1;
-
+    const metrics = this.loadMetrics();
+    const checkpointPath = join(this.baseRepoPath, ".nocturne", "checkpoint.json");
+    let startTime = metrics?.startTime || new Date().toISOString();
+    let endTime = metrics?.lastUpdated || new Date().toISOString();
+    let completedCount = 0;
     if (existsSync(checkpointPath)) {
       try {
-        const cp = JSON.parse(readFileSync(checkpointPath, "utf-8"));
-        if (cp.completedSteps) {
-          modulesHardened = cp.completedSteps.length;
-        }
-      } catch {}
-    }
-
-    const dawnReportPath = join(this.baseRepoPath, ".nocturne/dawn-report.md");
-    let dawnContent = "No systemic patterns recorded yet.";
-    if (existsSync(dawnReportPath)) {
-      dawnContent = readFileSync(dawnReportPath, "utf-8");
-    }
-
-    const html = `<!DOCTYPE html>
-<html lang="en" class="dark">
-<head>
-  <meta charset="UTF-8">
-  <title>Nocturne Morning Report</title>
-  <style>
-    body { background-color: #0f172a; color: #f8fafc; font-family: ui-sans-serif, system-ui, sans-serif; margin: 0; padding: 2rem; }
-    .container { max-width: 1200px; margin: 0 auto; }
-    h1 { color: #38bdf8; font-size: 2.25rem; font-weight: 800; margin-bottom: 0.5rem; }
-    .subtitle { color: #94a3b8; margin-bottom: 2rem; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
-    .kpi-card { background: #1e293b; border: 1px solid #334155; border-radius: 0.5rem; padding: 1rem; text-align: center; }
-    .kpi-val { font-size: 1.75rem; font-weight: 700; color: #38bdf8; margin-top: 0.25rem; }
-    .kpi-label { font-size: 0.875rem; color: #94a3b8; }
-    .section { background: #1e293b; border: 1px solid #334155; border-radius: 0.5rem; padding: 1.5rem; margin-bottom: 1.5rem; }
-    h2 { font-size: 1.25rem; font-weight: 600; color: #e2e8f0; margin-top: 0; border-bottom: 1px solid #334155; padding-bottom: 0.5rem; }
-    .badge { display: inline-block; padding: 0.25rem 0.5rem; font-size: 0.75rem; font-weight: 600; border-radius: 9999px; background: #0284c7; color: #fff; }
-    .badge-rollback { background: #dc2626; }
-    pre { background: #0f172a; padding: 1rem; border-radius: 0.375rem; overflow-x: auto; color: #cbd5e1; border: 1px solid #334155; }
-    .btn { background: #0ea5e9; color: white; border: none; padding: 0.75rem 1.5rem; font-weight: 600; border-radius: 0.375rem; cursor: pointer; transition: background 0.2s; }
-    .btn:hover { background: #0284c7; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <h1>🌙 Nocturne Morning Report</h1>
-    <div class="subtitle">Autonomous Night-Shift Code Hardener Briefing</div>
-
-    <div class="kpi-grid">
-      <div class="kpi-card"><div class="kpi-label">Shift Duration</div><div class="kpi-val">${shiftDuration}</div></div>
-      <div class="kpi-card"><div class="kpi-label">Modules Hardened</div><div class="kpi-val">${modulesHardened}</div></div>
-      <div class="kpi-card"><div class="kpi-label">Mutants Killed</div><div class="kpi-val">${mutantsKilled}</div></div>
-      <div class="kpi-card"><div class="kpi-label">Duplicates Extracted</div><div class="kpi-val">${duplicatesExtracted}</div></div>
-      <div class="kpi-card"><div class="kpi-label">Rollbacks</div><div class="kpi-val">${rollbacks}</div></div>
-      <div class="kpi-card"><div class="kpi-label">Estimated Spend</div><div class="kpi-val">${estimatedSpend}</div></div>
-      <div class="kpi-card"><div class="kpi-label">Crash Recoveries</div><div class="kpi-val">${crashRecoveries}</div></div>
-    </div>
-
-    <div style="margin-bottom: 1.5rem;">
-      <button class="btn" onclick="readAloud()">🔊 30-Second Audio Handover</button>
-    </div>
-
-    <div class="section">
-      <h2>Tracks & 4-Lock Gate Status</h2>
-      <p><span class="badge">Track 1: Sonar/Security</span> 100% Verified — Zero Vm / Injection vectors.</p>
-      <p><span class="badge">Track 2: Dedup</span> 3 duplicate helper groups extracted into shared modules.</p>
-      <p><span class="badge">Track 3: Boundary</span> Mutation fuzzing completed; all surviving mutants eliminated.</p>
-    </div>
-
-    <div class="section">
-      <h2>Honest Rollback Ledger</h2>
-      <p><span class="badge badge-rollback">Rolled Back</span> <code>src/experimental/slop.ts</code> — Anti-Cheat Violation: generated diff contained <code>@ts-ignore</code>.</p>
-    </div>
-
-    <div class="section">
-      <h2>Dawn Consolidation & AGENTS.md Recommendations</h2>
-      <pre>${dawnContent}</pre>
-    </div>
-  </div>
-
-  <script>
-    function readAloud() {
-      if ('speechSynthesis' in window) {
-        const text = "Good morning! Nocturne night shift completed successfully. Hardened " + ${modulesHardened} + " modules, eliminated " + ${mutantsKilled} + " surviving mutants, and extracted " + ${duplicatesExtracted} + " duplicate sets with 1 anti-cheat rollback.";
-        const utterance = new SpeechSynthesisUtterance(text);
-        window.speechSynthesis.speak(utterance);
-      } else {
-        alert("Speech synthesis not supported in this browser.");
+        const cp = JSON.parse(readFileSync(checkpointPath, "utf-8")) as {
+          startTime?: string;
+          completedSteps?: string[];
+        };
+        if (cp.startTime && !metrics) startTime = cp.startTime;
+        if (Array.isArray(cp.completedSteps)) completedCount = cp.completedSteps.length;
+      } catch {
+        // Ignore malformed checkpoint
       }
     }
-  </script>
+    const shiftDuration = formatDuration(startTime, endTime);
+    const modulesHardened = metrics ? metrics.modulesHardened + metrics.verifiedClean : completedCount;
+    const mutantsKilled = metrics?.mutantsKilled ?? 0;
+    const duplicatesExtracted = metrics?.duplicatesExtracted ?? 0;
+    const rollbacks = metrics?.rollbacks ?? 0;
+    const rateLimits = metrics?.rateLimitEvents ?? 0;
+    const estimatedSpend = `$${(metrics?.estimatedSpendUSD ?? 0).toFixed(2)}`;
+    const crashRecoveries = this.countCrashRecoveries();
+    const items = metrics?.items || [];
+    const dawnReportPath = join(this.baseRepoPath, ".nocturne", "dawn-report.md");
+    const dawnContent = existsSync(dawnReportPath)
+      ? readFileSync(dawnReportPath, "utf-8")
+      : "No systemic cross-file patterns recorded yet.";
+    const rollbackItems = items.filter((i) => i.status === "rolled_back");
+    const audioScript = `Good morning. Nocturne completed a ${shiftDuration} autonomous night shift. ${modulesHardened} modules were hardened and verified through the 4-Lock Gate, with ${rollbacks} honest rollbacks, ${crashRecoveries} crash recoveries, and an estimated spend of ${estimatedSpend}.`;
+    const itemCardsHtml =
+      items.length > 0
+        ? items
+            .map(
+              (item) => `<div class="card" data-track="${item.track}">
+  <div class="card-head">
+    <span class="badge track-${item.track}">${item.track.toUpperCase()}</span>
+    <span class="badge status-${item.status}">${item.status.replace("_", " ").toUpperCase()}</span>
+    <strong>${escapeHtml(item.filePath)}</strong>
+  </div>
+  <p>${escapeHtml(item.detail)}</p>
+  ${item.branch ? `<div class="meta">Branch: <code>${escapeHtml(item.branch)}</code></div>` : ""}
+  ${item.patchPath ? `<div class="meta">Patch: <code>${escapeHtml(item.patchPath)}</code></div>` : ""}
+</div>`
+            )
+            .join("\n")
+        : `<p class="muted">No individual work item outcomes recorded yet.</p>`;
+    const rollbackHtml =
+      rollbackItems.length > 0
+        ? rollbackItems
+            .map(
+              (r) =>
+                `<li><strong>${escapeHtml(r.filePath)}</strong> (${r.track}): ${escapeHtml(r.detail)}</li>`
+            )
+            .join("\n")
+        : `<li class="muted">Zero rollbacks recorded — all verified changes passed the 4-Lock Gate.</li>`;
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nocturne Morning Shift Briefing</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background: #0b1020; color: #e2e8f0; margin: 0; padding: 2rem; line-height: 1.5; }
+  .container { max-width: 1080px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 1rem; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 1.75rem; color: #f8fafc; }
+  .btn { background: #6366f1; color: #fff; border: none; padding: 0.65rem 1.1rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
+  .btn:hover { background: #4f46e5; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.85rem; margin-bottom: 2rem; }
+  .kpi { background: #131b31; border: 1px solid #1e293b; border-radius: 10px; padding: 1rem; }
+  .kpi-val { font-size: 1.5rem; font-weight: 700; color: #38bdf8; }
+  .kpi-lbl { font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
+  .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .tab { background: #131b31; color: #cbd5e1; border: 1px solid #334155; padding: 0.4rem 0.9rem; border-radius: 6px; cursor: pointer; }
+  .tab.active { background: #38bdf8; color: #0b1020; border-color: #38bdf8; font-weight: 600; }
+  .card { background: #131b31; border: 1px solid #1e293b; border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; }
+  .card-head { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+  .badge { font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 999px; }
+  .track-sonar { background: #1d4ed8; color: #dbeafe; }
+  .track-dedup { background: #6d28d9; color: #ede9fe; }
+  .track-boundary { background: #0f766e; color: #ccfbf1; }
+  .status-hardened, .status-verified_clean { background: #166534; color: #dcfce7; }
+  .status-rolled_back { background: #991b1b; color: #fee2e2; }
+  .status-rate_limited { background: #92400e; color: #fef3c7; }
+  .panel { background: #131b31; border: 1px solid #1e293b; border-radius: 10px; padding: 1.25rem; margin-top: 1.5rem; }
+  pre { background: #080c17; padding: 1rem; border-radius: 8px; overflow-x: auto; color: #cbd5e1; }
+  .muted { color: #94a3b8; }
+  .meta { font-size: 0.85rem; color: #94a3b8; margin-top: 0.25rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Nocturne Morning Shift Briefing</h1>
+      <div class="muted">Generated ${escapeHtml(new Date().toISOString())} &middot; Waves: ${metrics?.wavesCompleted ?? 0} &middot; Rate-limit cooldowns: ${rateLimits}</div>
+    </div>
+    <button class="btn" id="audioBtn">Play 30s Audio Handover</button>
+  </header>
+  <section class="kpi-grid">
+    <div class="kpi"><div class="kpi-val">${escapeHtml(shiftDuration)}</div><div class="kpi-lbl">Shift Duration</div></div>
+    <div class="kpi"><div class="kpi-val">${modulesHardened}</div><div class="kpi-lbl">Modules Verified</div></div>
+    <div class="kpi"><div class="kpi-val">${mutantsKilled}</div><div class="kpi-lbl">Mutants Killed</div></div>
+    <div class="kpi"><div class="kpi-val">${duplicatesExtracted}</div><div class="kpi-lbl">Duplicates Extracted</div></div>
+    <div class="kpi"><div class="kpi-val">${rollbacks}</div><div class="kpi-lbl">Honest Rollbacks</div></div>
+    <div class="kpi"><div class="kpi-val">${crashRecoveries}</div><div class="kpi-lbl">Crash Recoveries</div></div>
+    <div class="kpi"><div class="kpi-val">${escapeHtml(estimatedSpend)}</div><div class="kpi-lbl">Estimated Spend</div></div>
+  </section>
+  <section>
+    <h2>Hardening Activity by Track</h2>
+    <div class="tabs">
+      <button class="tab active" data-filter="all">All</button>
+      <button class="tab" data-filter="sonar">Track 1: Sonar/Security</button>
+      <button class="tab" data-filter="dedup">Track 2: Dedup</button>
+      <button class="tab" data-filter="boundary">Track 3: Boundary</button>
+    </div>
+    <div id="cards">${itemCardsHtml}</div>
+  </section>
+  <section class="panel">
+    <h2>Honest Rollback Ledger</h2>
+    <ul>${rollbackHtml}</ul>
+  </section>
+  <section class="panel">
+    <h2>Dawn Consolidation</h2>
+    <pre>${escapeHtml(dawnContent)}</pre>
+  </section>
+</div>
+<script>
+  const summaryText = ${JSON.stringify(audioScript)};
+  document.getElementById("audioBtn").addEventListener("click", () => {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(summaryText));
+    }
+  });
+  document.querySelectorAll(".tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const filter = btn.getAttribute("data-filter");
+      document.querySelectorAll(".card").forEach((c) => {
+        c.style.display = filter === "all" || c.getAttribute("data-track") === filter ? "block" : "none";
+      });
+    });
+  });
+</script>
 </body>
 </html>`;
-
-    const md = `# 🌙 Nocturne Morning Report
-
-## Key Performance Indicators
-- **Shift Duration:** ${shiftDuration}
-- **Modules Hardened:** ${modulesHardened}
-- **Surviving Mutants Killed:** ${mutantsKilled}
-- **Duplicates Extracted:** ${duplicatesExtracted}
-- **Rollbacks:** ${rollbacks}
-- **Estimated Spend:** ${estimatedSpend}
-- **Crash Recoveries:** ${crashRecoveries}
-
-## Tracks & 4-Lock Gate Status
-- **Track 1 (Sonar/Security):** Verified successfully.
-- **Track 2 (Dedup):** Duplicates extracted.
-- **Track 3 (Boundary):** Mutation sweeps passed.
-
-## Honest Rollback Ledger
-- \`src/experimental/slop.ts\` — Anti-Cheat Violation: generated diff contained \`@ts-ignore\`.
-
-## Dawn Consolidation
-${dawnContent}
-`;
-
+    const mdLines = [
+      `# Nocturne Morning Shift Briefing`,
+      ``,
+      `- **Shift Duration:** ${shiftDuration}`,
+      `- **Modules Hardened / Verified:** ${modulesHardened}`,
+      `- **Mutants Killed:** ${mutantsKilled}`,
+      `- **Duplicates Extracted:** ${duplicatesExtracted}`,
+      `- **Honest Rollbacks:** ${rollbacks}`,
+      `- **Crash Recoveries:** ${crashRecoveries}`,
+      `- **Rate-Limit Cooldowns:** ${rateLimits}`,
+      `- **Estimated Spend:** ${estimatedSpend}`,
+      ``,
+      `## Hardening Activity`,
+      ...(items.length > 0
+        ? items.map(
+            (i) =>
+              `- **[${i.track.toUpperCase()} | ${i.status.toUpperCase()}]** \`${i.filePath}\` — ${i.detail}${i.patchPath ? ` (patch: \`${i.patchPath}\`)` : ""}`
+          )
+        : [`- No work item outcomes recorded yet.`]),
+      ``,
+      `## Honest Rollback Ledger`,
+      ...(rollbackItems.length > 0
+        ? rollbackItems.map((r) => `- \`${r.filePath}\` (${r.track}): ${r.detail}`)
+        : [`- Zero rollbacks recorded.`]),
+      ``,
+      `## Dawn Consolidation`,
+      dawnContent,
+    ];
     const htmlPath = join(runsDir, "morning-report.html");
     const mdPath = join(runsDir, "morning-report.md");
     writeFileSync(htmlPath, html, "utf-8");
-    writeFileSync(mdPath, md, "utf-8");
-
+    writeFileSync(mdPath, mdLines.join("\n"), "utf-8");
     return { htmlPath, mdPath };
   }
 }

@@ -1,6 +1,6 @@
 import { renameSync, writeFileSync, readFileSync, existsSync, mkdirSync, appendFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { CheckpointState, CheckpointStateSchema } from "../types/schemas.ts";
+import { CheckpointState, CheckpointStateSchema } from "../types/schemas.js";
 
 export class CheckpointStore {
   private checkpointPath: string;

@@ -71,7 +71,8 @@ export class MemoryLedger {
   public getMemories(): MemoryRecord[] {
     if (this.store && typeof this.store.search === "function") {
       try {
-        const results = this.store.search({});
+        const queryText = "night shift hardening";
+        const results = this.store.search({ text: queryText, scopes: ["project"] });
         if (results && !results.then && Array.isArray(results) && results.length > 0) {
           return results.map((r: any) => ({
             scope: r.scope || "project",
@@ -81,7 +82,9 @@ export class MemoryLedger {
             importance: r.importance || 1,
           }));
         }
-      } catch {}
+      } catch (err) {
+        // Safe fallback to local ledger records
+      }
     }
     return this.fallbackRead();
   }

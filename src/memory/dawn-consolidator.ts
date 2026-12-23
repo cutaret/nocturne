@@ -1,4 +1,4 @@
-import { MemoryLedger } from "./memory-ledger.ts";
+import { MemoryLedger } from "./memory-ledger.js";
 import { resolve, join } from "node:path";
 import { writeFileSync, existsSync, readFileSync } from "node:fs";
 

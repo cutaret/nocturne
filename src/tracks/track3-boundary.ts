@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
+import { join as joinPath } from "node:path";
 import { join } from "node:path";
 
 export interface MutantFinding {
@@ -43,7 +44,7 @@ export class Track3Boundary {
         // Run vitest related on file
         let survived = false;
         try {
-          execSync(`npx vitest related --run ${filePath}`, { cwd: this.baseRepoPath, stdio: "pipe" });
+          execFileSync(process.execPath, [joinPath(this.baseRepoPath, "node_modules", "vitest", "vitest.mjs"), "related", "--run", filePath], { cwd: this.baseRepoPath, stdio: "pipe", timeout: 30000 });
           survived = true; // Tests still passed -> surviving mutant!
         } catch {
           survived = false; // Tests failed -> mutant killed successfully by existing tests
