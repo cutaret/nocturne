@@ -41,13 +41,15 @@ export class DraftPRPackager {
     if (!existsSync(packetsDir)) {
       mkdirSync(packetsDir, { recursive: true });
     }
-    try {
-      execGit(["checkout", "-b", branch], this.baseRepoPath);
-    } catch {
+    if (existsSync(join(this.baseRepoPath, ".git"))) {
       try {
-        execGit(["checkout", branch], this.baseRepoPath);
+        execGit(["checkout", "-b", branch], this.baseRepoPath);
       } catch {
-        // Standalone non-git directory (e.g. isolated test workspace)
+        try {
+          execGit(["checkout", branch], this.baseRepoPath);
+        } catch {
+          // Ignore branch switch errors on standalone repos
+        }
       }
     }
     const packetContent = `# Nocturne Shift PR Packet
